@@ -3,13 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>yaho: face unlock for Linux that says hi</title>
-<meta name="description" content="yaho sleeps in your laptop until sudo or an app wants your password. Then it wakes up, looks at you, and lets you in. The camera is off until you call, and your password always works. Open source.">
+<title>yaho: like Windows Hello, for Linux</title>
+<meta name="description" content="Face unlock for Linux, like Windows Hello. yaho sleeps in your laptop until sudo or an app wants your password. Then it wakes up, looks at you, and lets you in. The camera is off until you call, and your password always works. Open source.">
 <link rel="canonical" href="https://yaho.diantowa.com/">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://yaho.diantowa.com/">
 <meta property="og:title" content="yaho: it sees you, it says yaho">
-<meta property="og:description" content="Face unlock for sudo and app dialogs on Linux. It sleeps until you call.">
+<meta property="og:description" content="Like Windows Hello, for Linux: face unlock for sudo and app dialogs. It sleeps until you call.">
 <meta property="og:image" content="https://yaho.diantowa.com/og-v1.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -34,8 +34,9 @@
   <div class="w scene">
     <div class="say">
       <h1>It sees you.<br>It says yaho.</h1>
-      <p class="sub lead">yaho is face unlock for Linux, and a little someone who lives in your laptop. When <code>sudo</code> or an app wants your password, you call, it looks up, and you’re in. Until then it sleeps, camera off.</p>
-      <button class="btn fill big" id="call" type="button" disabled>Call yaho</button>
+      <p class="sub lead">Like Windows Hello, for Linux, with a little someone who lives in your laptop. When <code>sudo</code> or an app wants your password, you call, it looks up, and you’re in. Until then it sleeps, camera off.</p>
+      <div class="acts"><a class="btn fill big" href="#get">Download</a><button class="btn big" id="call" type="button" disabled>Call yaho</button></div>
+      <p class="for">For openSUSE Leap 16.1 today. More systems are coming.</p>
     </div>
     <div class="actor">
       <div class="echo" aria-hidden="true"><b>ヤッホー!</b><b>ヤッホー!</b><b>ヤッホー!</b></div>
@@ -109,7 +110,7 @@
     <div class="steps">
       <img class="here" id="here" src="/favicon-v1.svg" alt="" width="36" height="36">
       <ol>
-        <li aria-current="true"><button type="button" data-at="0" disabled>Invite it in</button><p>One line in your terminal. It checks that your camera fits first.</p></li>
+        <li aria-current="true"><button type="button" data-at="0" disabled>Invite it in</button><p>For now with one line in your terminal. It checks that your camera fits first.</p></li>
         <li><button type="button" data-at="5.8" disabled>Show it your face</button><p>Five short poses, once. It keeps numbers, never the pictures.</p></li>
         <li><button type="button" data-at="14.2" disabled>Call it</button><p>The window tells you who is asking, and for what. The camera stays off until you press Scan now.</p></li>
         <li><button type="button" data-at="18.8" disabled>Yaho!</button><p>It blinks an infrared light you can’t see, so lamps and glowing screens cancel out. Two matches in a row, and you’re in.</p></li>
@@ -126,10 +127,27 @@
 <section class="section on-red" id="get"><div class="w">
   <div class="split head">
     <h2>Invite it in</h2>
-    <p class="lead">One line, without sudo. It checks that your camera fits before it installs anything.</p>
+    <p class="lead">Pick your system. yaho checks that your camera fits before it installs anything.</p>
   </div>
-  <div class="cmd card on-ink"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/diantowa/yaho/main/get.sh | sh</code><button class="btn fill" id="copy" type="button">Copy</button></div>
-  <p class="then">Then it learns your face and tries both your face and your password. If one of them fails, your old login settings come back by themselves. <a href="https://github.com/diantowa/yaho/blob/main/get.sh">Read the script first</a></p>
+  <div class="split systems">
+    <div><div class="cmd card on-ink">
+      <h3>openSUSE Leap 16.1</h3>
+      <p>Paste this line in a terminal, without sudo. It downloads yaho and installs it.</p>
+      <code id="cmd">curl -fsSL https://raw.githubusercontent.com/diantowa/yaho/main/get.sh | sh</code>
+      <div class="acts"><button class="btn fill" id="copy" type="button">Copy</button><a class="btn" href="https://github.com/diantowa/yaho/blob/main/get.sh">Read the script</a></div>
+    </div>
+    <p class="then">Then it learns your face and tries both your face and your password. If one of them fails, your old login settings come back by themselves.</p>
+    </div>
+    <div>
+      <h3>Files you open to install</h3>
+      <ul class="rows where">
+        <li><div><b>openSUSE</b><small>.rpm</small></div><span class="tag">Next</span></li>
+        <li><div><b>Ubuntu</b><small>.deb</small></div><span class="tag">Coming</span></li>
+        <li><div><b>Fedora</b><small>.rpm</small></div><span class="tag">Coming</span></li>
+        <li><div><b>Arch</b><small>AUR</small></div><span class="tag">Coming</span></li>
+      </ul>
+    </div>
+  </div>
 </div></section>
 
 <section class="section"><div class="w">
@@ -157,7 +175,7 @@
 <section class="section on-sun" id="fits"><div class="w">
   <div class="split head">
     <h2>Will it work here?</h2>
-    <p class="lead">Today that is a short list. Other systems come later, one by one.</p>
+    <p class="lead">Today that is a short list.</p>
   </div>
   <dl class="needs">
     <div><dt>Camera</dt><dd>A built-in Windows Hello infrared camera. A normal webcam won’t do.</dd></div>

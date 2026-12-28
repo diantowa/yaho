@@ -84,6 +84,7 @@ p { text-wrap: pretty; }
 .on-ink .btn.fill { background: var(--sun); color: var(--ink); }
 .btn.big { min-height: var(--control-big); padding-inline: 1.75rem; font: var(--lead); }
 .btn.full { width: 100%; }
+.acts { display: flex; flex-wrap: wrap; gap: var(--s3); }
 .btn:active:not(:disabled) { transform: scale(.97); }
 .btn:disabled { cursor: default; }
 .btn.blue:disabled { background: var(--tint); color: var(--ink-2); }
@@ -109,6 +110,7 @@ p { text-wrap: pretty; }
 /* ---- hero: yaho stands among the mountains, as tall as they are. data-pose says which picture shows ---- */
 .hero { position: relative; overflow: clip; }
 .sub { max-width: 28rem; margin-block: var(--s5); }
+.for { margin-top: var(--s3); font: var(--small); }
 .actor { position: relative; }
 .stand { position: relative; z-index: 1; }
 .poses { position: relative; width: 137%; margin-left: -18.5%; aspect-ratio: 41 / 35; cursor: pointer; }
@@ -160,7 +162,7 @@ p { text-wrap: pretty; }
 
 @media (max-width: 47.99rem) {
   .say { padding-top: var(--s3); }
-  .say .btn { width: 100%; }
+  .say .btn { flex: 1; padding-inline: var(--s4); }
   .actor { margin: 4.25rem calc(-1 * var(--gutter)) 0; padding: 0 20% 7vw; }
   .ridge img { position: absolute; left: 0; bottom: -1px; width: 100%; }
   .try { max-width: none; margin-inline: calc(-1 * var(--gutter)); width: auto; padding: var(--s2) var(--gutter) var(--s5); background: var(--blue); }
@@ -178,7 +180,7 @@ p { text-wrap: pretty; }
 }
 @media (min-width: 80rem) {
   .scene { grid-template: "say actor try" 1fr / minmax(0, 1.12fr) minmax(0, 1fr) 21rem; min-height: calc(max(min(100svh, 60rem), 52rem) - 5.5rem); }
-  .ridge img { width: 100%; bottom: calc(-1px - max(0px, 100vw - 90rem) * .3); }
+  .ridge img { width: 100%; bottom: min(-8.25rem, (100vw - 90rem) * -.3); }
   .ridge::after { content: ""; position: absolute; inset: auto 0 0; height: 6rem; background: linear-gradient(transparent, var(--blue)); }
   .echo b:nth-child(1) { left: max(37%, 50% - 12rem); }
   .say { align-self: start; padding-top: clamp(.5rem, 2.5vh, 5rem); }
@@ -267,9 +269,11 @@ p { text-wrap: pretty; }
 @media (min-width: 64rem) { .five { grid-column: span 5; } .seven { grid-column: span 7; } }
 
 /* ---- install ---- */
-.cmd { display: flex; align-items: center; gap: var(--s4); padding: var(--s4) var(--s4) var(--s4) var(--s5); }
-.cmd code { flex: 1; min-width: 0; overflow-wrap: anywhere; font: var(--code); }
-@media (max-width: 47.99rem) { .cmd { flex-direction: column; align-items: stretch; padding: var(--s5); } }
+.cmd { display: grid; align-content: start; gap: var(--s4); min-width: 0; padding: var(--s5); }
+.cmd code { overflow-wrap: anywhere; font: var(--code); color: var(--sun); }
+.systems { row-gap: var(--s6); }
+.systems > :last-child h3 { padding-bottom: var(--s4); }
+@media (min-width: 64rem) { .cmd { padding: var(--s6); } .systems > :last-child { padding-left: var(--s6); } }
 
 .then { max-width: 40rem; margin-top: var(--s5); }
 
