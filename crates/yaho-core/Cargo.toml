@@ -1,0 +1,12 @@
+[package]
+name = "yaho-core"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+libc.workspace = true
+rten.workspace = true
+rten-tensor.workspace = true

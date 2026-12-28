@@ -1,0 +1,20 @@
+[Unit]
+Description=yaho face unlock
+
+[Service]
+ExecStart=/usr/local/libexec/yaho-oni
+Restart=on-failure
+RuntimeDirectory=yaho
+StateDirectory=yaho
+StateDirectoryMode=0700
+UMask=0077
+DevicePolicy=closed
+DeviceAllow=char-video4linux rw
+ProtectSystem=strict
+ProtectHome=yes
+PrivateTmp=yes
+PrivateNetwork=yes
+RestrictAddressFamilies=AF_UNIX
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,10 @@
+{
+  "manifest_version": 3,
+  "name": "yaho passkeys",
+  "description": "Sign in with passkeys from this laptop, using yaho.",
+  "version": "0.1.0",
+  "minimum_chrome_version": "115",
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA16C88PssnANNnCVgiZwJlB9Sm6fCx0oDpuPcYhQ3SVMdB9uLPw83CZFQxSIIKBinseAcpTrJOVo1TqTECL9j+gbTEomEM1AtB8dV1xRu4Nuv9eM1Fm1wBRxnXlrSAj9D4XYVvVm66nyP8nyOHPl3TFUCNsvi62iMnK9GMsP6gZcQLapxUw+fl6RZuQQszDFTQUZGbvSzXPIpWNkIRV+vO1D64bGIWvEeYmsjLm6XuG62WpOpQ1FahogEmeipUEDGYTOsT/WAsxDbgGzsUg0KCZw95lkSNAn8v4bYNQKYuOaNyHW5l2m+VeQbV6eo7bre9pfEjdZixhaEqToPtQ/LQQIDAQAB",
+  "permissions": ["webAuthenticationProxy", "nativeMessaging", "alarms"],
+  "background": { "service_worker": "background.js" }
+}

@@ -1,0 +1,26 @@
+[package]
+name = "yaho-window"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+gtk4 = { version = "0.11", features = ["v4_14"] }
+gtk4-layer-shell = "0.9"
+libc.workspace = true
+serde_json = "1"
+yaho-fido = { path = "../yaho-fido" }
+yaho-kdbx = { path = "../yaho-kdbx" }
+
+[[bin]]
+name = "yaho-passkey"
+path = "src/passkey.rs"
+
+[[bin]]
+name = "yaho-vault"
+path = "src/vault.rs"
+
+[[bin]]
+name = "yaho-window"
+path = "src/main.rs"

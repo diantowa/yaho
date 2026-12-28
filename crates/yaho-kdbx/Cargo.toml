@@ -1,0 +1,10 @@
+[package]
+name = "yaho-kdbx"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+keepass = "0.18" # without "save_kdbx4": nothing here can write a vault
+zeroize = "1"

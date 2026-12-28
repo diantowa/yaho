@@ -1,0 +1,15 @@
+[package]
+name = "yaho-fido"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+base64 = "0.22"
+serde_json = "1"
+sha2 = "0.10"
+
+[dev-dependencies]
+p256 = { version = "0.13", features = ["ecdsa"] }
