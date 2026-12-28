@@ -27,7 +27,7 @@ if (card) {
     status.textContent = words[next];
     const busy = next === 'looking' || next === 'yes' || next === 'checking';
     pw.hidden = !typing;
-    go.textContent = next === 'looking' ? 'Scanning' : next === 'yes' ? 'Done' : typing ? 'Unlock' : next === 'ask' ? 'Scan now' : 'Scan again';
+    go.textContent = typing ? 'Unlock' : next === 'looking' ? 'Scanning' : next === 'yes' ? 'Done' : next === 'ask' ? 'Scan now' : 'Scan again';
     go.disabled = busy;
     other.textContent = typing ? 'Use face instead' : 'Use password instead';
     other.disabled = next === 'yes' || next === 'checking';
@@ -92,6 +92,43 @@ if (card) {
   cancel.addEventListener('click', stop);
   for (const button of [go, other, cancel, call]) button.disabled = false;
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
+}
+
+/* ---- the film: it plays while it is in view, and the little yaho in the list sits by the step being shown ---- */
+const film = $('film');
+if (film) {
+  const still = matchMedia('(prefers-reduced-motion: reduce)'), play = $('play'), here = $('here'), steps = [...document.querySelectorAll('[data-at]')];
+  let at = 0, wanted = !still.matches;
+  const sit = () => { here.style.transform = `translateY(${steps[at].parentElement.offsetTop + (steps[at].offsetHeight - here.offsetHeight) / 2}px)`; };
+  const toStep = (n) => {
+    if (n === at) return;
+    steps[at].parentElement.removeAttribute('aria-current');
+    steps[(at = n)].parentElement.setAttribute('aria-current', 'true');
+    here.classList.add('hop');
+    sit();
+  };
+  const run = () => film.play().catch(() => {});
+  film.controls = false;
+  play.hidden = false;
+  play.addEventListener('click', () => { wanted = film.paused; wanted ? run() : film.pause(); });
+  for (const on of ['play', 'pause']) film.addEventListener(on, () => {
+    play.toggleAttribute('data-on', !film.paused);
+    play.setAttribute('aria-label', film.paused ? 'Play the film' : 'Pause the film');
+  });
+  film.addEventListener('timeupdate', () => { if (!film.seeking) toStep(steps.findLastIndex((b) => film.currentTime >= b.dataset.at - 0.05)); });
+  steps.forEach((b, n) => {
+    b.disabled = false;
+    b.addEventListener('click', () => {
+      toStep(n);
+      film.currentTime = Number(b.dataset.at);
+      wanted = true;
+      run();
+      film.scrollIntoView({ block: 'nearest', behavior: still.matches ? 'auto' : 'smooth' });
+    });
+  });
+  new IntersectionObserver(([e]) => { e.isIntersecting ? wanted && run() : film.pause(); }, { threshold: 0.4 }).observe(film);
+  addEventListener('resize', () => { here.classList.remove('hop'); sit(); });
+  document.fonts.ready.then(sit);
 }
 
 $('copy')?.addEventListener('click', async ({ currentTarget: button }) => {

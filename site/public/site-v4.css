@@ -223,30 +223,46 @@ p { text-wrap: pretty; }
 .name { padding-top: var(--s8); }
 .kana { margin-bottom: var(--s6); color: var(--sun); font: 400 var(--k1)/.95 var(--shout); letter-spacing: -.06em; white-space: nowrap; }
 
+/* ---- how it goes: a film, and a list whose little yaho sits by the step being shown ---- */
+.show { row-gap: var(--s6); }
+.film { position: relative; align-self: start; margin: 0; overflow: hidden; background: var(--blue); }
+.film video { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; }
+/* the film leaves its bottom right corner free for this */
+#play { position: absolute; right: var(--s2); bottom: var(--s2); display: grid; place-items: center; width: var(--control); height: var(--control); padding: 0; border: 0; border-radius: var(--pill); background: none; color: var(--white); --focus: var(--white); }
+#play:focus-visible { outline-offset: -4px; border-radius: var(--pill); }
+#play svg { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; fill: currentColor; transition: opacity .3s cubic-bezier(.2, 0, 0, 1), scale .3s cubic-bezier(.2, 0, 0, 1); }
+#play:not([data-on]) svg + svg, #play[data-on] svg:first-child { opacity: 0; scale: .25; }
+#play:active { scale: .96; }
+@media (hover: hover) { #play:hover { color: var(--sun); } }
+.steps { position: relative; align-self: center; }
+.steps li { padding: 0 0 var(--s5) calc(var(--s7) + var(--s2)); }
+.steps li:last-child { padding-bottom: 0; }
+.steps button { position: relative; margin-left: calc(-1 * var(--s3)); padding: var(--s1) var(--s3); border: 0; border-radius: var(--pill); background: none; font: var(--t3); letter-spacing: -.015em; text-align: start; }
+.steps button::after { content: ""; position: absolute; inset: calc(-1 * var(--s1)) 0; }
+.steps [aria-current] button { background: var(--sun); }
+@media (hover: hover) { .steps li:not([aria-current]) button:enabled:hover { background: var(--tint); } }
+.steps p { max-width: 30rem; margin-top: var(--s1); }
+.here { position: absolute; left: 0; top: 0; width: 2.25rem; height: 2.25rem; }
+.here.hop { transition: transform .36s steps(5); }
+
 /* ---- one page of a comic. The gutters lean: the ground is drawn twice, once straight and once skewed,
    so every corner stays round and both sides of a gutter lean the same at any height ---- */
-.comic { display: grid; gap: var(--col); }
+.comic { display: grid; gap: var(--col); margin-top: var(--under-head); }
 .comic li { position: relative; isolation: isolate; padding: var(--s5); border-radius: var(--card); background: var(--g); }
 .comic img { width: min(23rem, 100%); margin: 0 auto var(--s4); }
 .comic p:last-child { max-width: 30rem; margin-top: var(--s2); }
-.blue { --g: var(--blue); color: var(--white); }
 .sky { --g: var(--sky); }
 .red { --g: var(--red); }
-.rays { background: repeating-conic-gradient(from 2deg at 30% 58%, var(--sun) 0 5deg, var(--sun-soft) 5deg 10deg); overflow: clip; }
-.shout { margin-bottom: var(--s5); color: var(--blue); font: 400 var(--k2)/1 var(--shout); letter-spacing: -.05em; white-space: nowrap; rotate: -5deg; transform-origin: 0 100%; }
-@media (max-width: 47.99rem) { .shout { font-size: 17vw; } }
 @media (min-width: 48rem) {
   .comic { grid-template-columns: repeat(12, minmax(0, 1fr)); }
-  .comic li { padding: var(--s6); }
-  .comic li:not(.rays) { grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; background: none; }
+  .comic li { --lean: 6deg; padding: var(--s6); grid-row: span 2; display: grid; grid-template-rows: subgrid; row-gap: 0; background: none; }
   .five, .seven { grid-column: span 6; }
-  .comic li:not(.rays)::before, .comic li:not(.rays)::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--g); }
-  .comic li:not(.rays)::after { transform: skewX(var(--lean)); }
-  .comic li { --lean: -6deg; } .rays ~ li { --lean: 6deg !important; }
+  .comic li::before, .comic li::after { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: inherit; background: var(--g); }
+  /* the straight half is transformed too, by nothing the eye sees, so both halves round to the same pixel */
+  .comic li::before { transform: skewX(.01deg); }
+  .comic li::after { transform: skewX(var(--lean)); }
   .starts::before { right: 40% !important; } .starts::after { left: 25% !important; transform-origin: 100% 100%; }
   .ends::before { left: 40% !important; } .ends::after { right: 25% !important; transform-origin: 0 100%; }
-  .rays { grid-column: 1 / -1; display: grid; grid-template-columns: 5fr 7fr; align-items: center; column-gap: calc(var(--col) + var(--s6)); padding-bottom: 0 !important; }
-  .rays img { width: 100%; margin: 0 0 -4%; }
 }
 @media (min-width: 64rem) { .five { grid-column: span 5; } .seven { grid-column: span 7; } }
 

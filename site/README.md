@@ -1,6 +1,6 @@
 # yaho.diantowa.com
 
-The landing page: plain files in `public/`, served by a Cloudflare Worker with static assets only.
+The landing page: plain files in `public/`, served by a Cloudflare Worker. `worker.js` runs for the film alone: Safari plays a video only from a server that answers byte ranges, which static assets don't.
 
 ```sh
 bunx wrangler dev        # http://localhost:8787
@@ -11,6 +11,8 @@ Files with `-vN` in their name are cached for a year: change one, and give it th
 
 `art/` holds yaho, one picture for each mood (felt, drawn once, so it stays the same creature): `asleep`, `look`, `yaho`, `puzzled`, `searching`, `wave`, 1640 and 820 pixels wide, and the mountains behind it.
 
-`site-v3.css` starts with the design system: colours, type roles, spaces, corners and control sizes, then the parts sections share (`.split`, `.head`, `.card`, `.btn`, `.rows`). A new section is made of those; add a token before writing a size of its own.
+`site-v4.css` starts with the design system: colours, type roles, spaces, corners and control sizes, then the parts sections share (`.split`, `.head`, `.card`, `.btn`, `.rows`). A new section is made of those; add a token before writing a size of its own.
 
-The window on the page copies `crates/yaho-window` (its words, states and face), in the page's own type and colours. Change it there, and change it here too. The page never asks for the camera, and `_headers` forbids it.
+"How it goes" is a 32 second film without sound (`public/art/how-v1.mp4`, its still `how-v1.webp`). Its source is a HyperFrames project in `video/`: `npm run assets` once, `npm run check`, `npm run render`, then encode `renders/how.mp4` to 1200x900 into `public/art/` under the next number. The film keeps its bottom right corner empty for the pause button. When a step starts at another second, change that step's `data-at` in `index.html`. With reduced motion the film waits to be played.
+
+The window on the page and in the film copies `crates/yaho-window` (its words, states and face), in the page's own type and colours. Change it there, and change it in both. The page never asks for the camera, and `_headers` forbids it.

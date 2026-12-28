@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=1440, height=1080">
+<title>How to use yaho</title>
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: Outfit; src: url(assets/outfit-500-latin.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: Questrial; src: url(assets/questrial-400-latin.woff2) format("woff2"); }
+@font-face { font-family: Lilex; src: url(assets/lilex-400-latin.woff2) format("woff2"); }
+@font-face { font-family: Shout; src: url(assets/dela-gothic-yaho.woff2) format("woff2"); }
+:root { --sun: #ffc91f; --sun-soft: #ffdc6b; --blue: #1533a8; --ink: #12163a; --ink-2: #3b3f63; --cream: #fff7e3; --ok: #1a7340; --error: #c30000; --tint: #e0e0e6; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1440px; height: 1080px; overflow: hidden; background: var(--sun); }
+#root { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--sun); color: var(--ink); font: 400 40px/1.4 Questrial, sans-serif; -webkit-font-smoothing: antialiased; }
+.clip { position: absolute; inset: 0; }
+b, i { font-weight: 400; font-style: normal; }
+svg, img { display: block; }
+
+.stage { position: absolute; inset: 0 0 170px; overflow: hidden; }
+.rays { position: absolute; inset: 0; background: repeating-conic-gradient(from 2deg at 50% 62%, var(--sun) 0 5deg, var(--sun-soft) 5deg 10deg); }
+.ridge { position: absolute; left: -200px; top: 356px; width: 1840px; height: 575px; }
+
+/* yaho: one box, a picture for each mood */
+.far { position: absolute; left: 520px; top: 430px; width: 420px; height: 358px; }
+.yaho { position: absolute; left: -150px; top: 134px; width: 900px; height: 768px; }
+.yaho .shade { position: absolute; left: 24%; right: 26%; bottom: -2%; height: 7%; border-radius: 50%; background: radial-gradient(closest-side, #060d45b3, #060d4500); }
+.yaho .pose { position: absolute; inset: 0; }
+.far img, .pose img { width: 100%; height: 100%; }
+.bubble { position: absolute; left: 420px; top: 44px; padding: 14px 34px; border-radius: 40px 40px 40px 8px; background: #fff; font: 500 46px/1.4 Outfit, sans-serif; white-space: nowrap; }
+.kana { position: absolute; font: 400 248px/1 Shout, sans-serif; color: var(--blue); white-space: nowrap; letter-spacing: -.05em; }
+
+.term { position: absolute; border-radius: 44px; background: var(--ink); color: var(--cream); font: 400 48px/1.5 Lilex, monospace; box-shadow: 0 34px 80px -20px #12163a80; }
+.term p { position: absolute; left: 56px; white-space: pre; }
+.term b { color: var(--sun); }
+.line { overflow: hidden; }
+.dots { position: absolute; left: 56px; bottom: 56px; display: flex; gap: 22px; }
+.dots i { width: 34px; height: 34px; border-radius: 50%; background: #fff7e32e; }
+
+/* yaho's window */
+.window { position: absolute; left: 800px; top: 126px; width: 580px; height: 656px; border-radius: 48px; background: #fff; color: var(--ink-2); text-align: center; box-shadow: 0 0 0 2px #12163a1a, 0 34px 80px -20px #12163a80; }
+.window .x { position: absolute; left: 34px; top: 34px; width: 28px; height: 28px; border-radius: 50%; background: var(--error); }
+.window .face { position: absolute; left: 215px; top: 48px; width: 150px; height: 150px; fill: none; stroke: currentColor; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+.window p { position: absolute; left: 0; right: 0; white-space: nowrap; }
+.who { top: 214px; color: var(--ink); font: 500 52px/1.3 Outfit, sans-serif; }
+.what { top: 284px; }
+.status { top: 350px; }
+.pw { position: absolute; left: 40px; right: 40px; top: 430px; height: 92px; padding-left: 40px; border: 4px solid var(--blue); border-radius: 46px; background: #f0f0f4; color: var(--ink); text-align: left; font: 400 56px/84px Questrial, sans-serif; letter-spacing: .12em; }
+.pw i { opacity: 0; }
+.foot { position: absolute; left: 40px; right: 40px; top: 432px; height: 200px; }
+.btn { position: absolute; left: 0; right: 0; top: 0; height: 104px; border-radius: 52px; background: var(--blue); color: #fff; font-size: 46px; line-height: 104px; }
+.btn span, .btn i { position: absolute; inset: 0; border-radius: 52px; }
+.btn i { background: var(--tint); }
+.btn .dim { color: var(--ink-2); }
+.other { position: absolute; left: 0; right: 0; top: 122px; line-height: 70px; }
+.other span { position: absolute; inset: 0; height: 70px; }
+.pointer { position: absolute; left: 0; top: 0; width: 76px; height: 96px; }
+
+/* the foot is the blue the hills run into */
+.bar { position: absolute; inset: 910px 0 0; background: var(--blue); overflow: hidden; }
+.cap { position: absolute; inset: 0 200px 0 64px; display: flex; align-items: center; color: #fff; font: 500 86px/1 Outfit, sans-serif; letter-spacing: -.02em; white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1440" data-height="1080" data-duration="32.5">
+<div class="stage">
+  <div class="clip" id="world" data-start="0" data-duration="32.5" data-track-index="1">
+    <div class="rays" id="rays"></div>
+    <div class="far" id="far"><img src="assets/wave-v1.webp" alt=""></div>
+    <img class="ridge" id="ridge" src="assets/ridge-v1.webp" alt="">
+    <div class="kana" id="k1" style="left:92px;top:40px">ヤッホー!</div>
+    <div class="kana" id="k2" style="left:930px;top:352px;font-size:112px">ヤッホー!</div>
+    <div class="kana" id="k3" style="left:1090px;top:506px;font-size:64px">ヤッホー!</div>
+    <div class="yaho" id="yaho">
+      <div class="shade"></div>
+      <div class="pose" id="wave"><img src="assets/wave-v1.webp" alt=""></div>
+      <div class="pose" id="asleep"><img src="assets/asleep-v1.webp" alt=""></div>
+      <div class="pose" id="look"><img src="assets/look-v1.webp" alt=""></div>
+      <div class="pose" id="shout"><img src="assets/yaho-v1.webp" alt=""></div>
+    </div>
+    <div class="bubble" id="b-hi">Room for one?</div>
+    <div class="bubble" id="b-got">Got it</div>
+    <div class="bubble" id="b-zzz">zzz</div>
+    <div class="bubble" id="b-hm">Hm, let me see</div>
+  </div>
+
+  <div class="clip" id="s1" data-start="0" data-duration="6.4" data-track-index="2">
+    <div class="term" id="t1" style="left:70px;top:64px;width:1300px;height:310px">
+      <p class="line" id="c1" style="top:44px"><b>$</b> curl -fsSL https://raw.githubusercon</p>
+      <p class="line" id="c2" style="top:116px">tent.com/diantowa/yaho/main/get.sh | sh</p>
+      <p id="c3" style="top:200px"><b>Downloading yaho</b></p>
+    </div>
+  </div>
+
+  <div class="clip" id="s2" data-start="5.8" data-duration="8.6" data-track-index="3">
+    <div class="term" id="t2" style="left:740px;top:150px;width:640px;height:500px">
+      <div class="ask"><p style="top:48px"><b>1/5</b></p><p style="top:128px">Look straight
+at the camera</p></div>
+      <div class="ask"><p style="top:48px"><b>2/5</b></p><p style="top:128px">Turn your head
+to one side</p></div>
+      <div class="ask"><p style="top:48px"><b>3/5</b></p><p style="top:128px">Now a little to
+the other side</p></div>
+      <div class="ask"><p style="top:48px"><b>4/5</b></p><p style="top:128px">Lean back
+a bit</p></div>
+      <div class="ask"><p style="top:48px"><b>5/5</b></p><p style="top:128px">Lean in
+a bit</p></div>
+      <p id="knows" style="top:128px">Done, yaho
+knows your face.</p>
+      <div class="dots"><i></i><i></i><i></i><i></i><i></i></div>
+    </div>
+  </div>
+
+  <div class="clip" id="s3" data-start="14.2" data-duration="18.3" data-track-index="4">
+    <div class="term" id="t3" style="left:740px;top:230px;width:640px;height:400px">
+      <p class="line" id="d1" style="top:48px"><b>$</b> sudo zypper dup</p>
+      <p id="d2" style="top:138px">Nothing to do.</p>
+      <p id="d3" style="top:270px"><b>Camera off</b></p>
+    </div>
+    <div class="window" id="win">
+      <i class="x"></i>
+      <svg class="face" id="face" viewBox="0 0 100 100">
+        <g id="live">
+          <path id="corners" d="M10 35V25C10 16.750 16.750 10 25 10H35M65 10H75C83.250 10 90 16.750 90 25V35M90 65V75C90 83.250 83.250 90 75 90H65M35 90H25C16.750 90 10 83.250 10 75V65"/>
+          <path id="eyes" d="M35 36V44M65 36V44"/>
+          <path d="M51 38V53C51 56 49 57 46 57"/>
+          <path d="M63.400 67.400A19 19 0 0 1 36.600 67.400"/>
+          <path id="beam" stroke-width="2.500" d="M8 50H92"/>
+        </g>
+        <g id="done"><circle id="ring" cx="50" cy="50" r="42" stroke-dasharray="264" transform="rotate(-90 50 50)"/><path id="tick" stroke-dasharray="54" d="M32 52L45 65L69 38"/></g>
+      </svg>
+      <p class="who">sudo</p>
+      <p class="what">wants to run zypper dup</p>
+      <p class="status" id="st-ask">Ready when you are</p>
+      <p class="status" id="st-look" style="color:var(--blue)">Camera on, looking for you</p>
+      <p class="status" id="st-yes" style="color:var(--ok)">Welcome back</p>
+      <p class="status" id="st-pw">Enter your password</p>
+      <p class="status" id="st-check">Checking your password</p>
+      <div class="pw" id="pw"><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i><i>•</i></div>
+      <div class="foot" id="foot">
+        <div class="btn" id="btn"><i id="grey"></i><span id="l-scan">Scan now</span><span class="dim" id="l-busy">Scanning</span><span class="dim" id="l-done">Done</span><span id="l-un">Unlock</span><span class="dim" id="l-un2">Unlock</span></div>
+        <div class="other"><span id="o-pw">Use password instead</span><span id="o-face">Use face instead</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bar">
+  <div class="clip" data-start="0" data-duration="3.1" data-track-index="5"><div class="cap">Invite it in with one line.</div></div>
+  <div class="clip" data-start="3.1" data-duration="2.7" data-track-index="5"><div class="cap">It moves into your laptop.</div></div>
+  <div class="clip" data-start="5.8" data-duration="4.2" data-track-index="5"><div class="cap">Show it your face, once.</div></div>
+  <div class="clip" data-start="10" data-duration="4.2" data-track-index="5"><div class="cap">No pictures are kept.</div></div>
+  <div class="clip" data-start="14.2" data-duration="2.7" data-track-index="5"><div class="cap">sudo asks. A window opens.</div></div>
+  <div class="clip" data-start="16.9" data-duration="1.9" data-track-index="5"><div class="cap">Press Scan now.</div></div>
+  <div class="clip" data-start="18.8" data-duration="2.3" data-track-index="5"><div class="cap">It wakes up and looks.</div></div>
+  <div class="clip" data-start="21.1" data-duration="2.7" data-track-index="5"><div class="cap">Yaho! You’re in.</div></div>
+  <div class="clip" data-start="23.8" data-duration="2.2" data-track-index="5"><div class="cap">Then it sleeps again.</div></div>
+  <div class="clip" data-start="26" data-duration="2.2" data-track-index="5"><div class="cap">Not in the mood?</div></div>
+  <div class="clip" data-start="28.2" data-duration="4.3" data-track-index="5"><div class="cap">Your password always works.</div></div>
+</div>
+<div class="pointer" id="pointer"><svg viewBox="0 0 38 48" width="76" height="96"><path d="M3 3v34l8.500-8 6 14 7-3-6-13.500H30z" fill="#12163a" stroke="#fff" stroke-width="3" stroke-linejoin="round"/></svg></div>
+</div>
+<script>
+const tl = gsap.timeline({ paused: true });
+const all = (ids, at, on) => ids.split(" ").forEach((id) => tl.set("#" + id, { opacity: on }, at));
+const show = (ids, at) => all(ids, at, 1), hide = (ids, at) => all(ids, at, 0);
+const swap = (from, to, at) => { hide(from, at); show(to, at); };
+const step = (n) => `steps(${n})`;
+const out = "power3.out";
+const poses = ["wave", "asleep", "look", "shout"];
+
+for (const id of "rays k1 k2 k3 yaho b-hi b-got b-zzz b-hm c3 knows d2 d3 done beam st-look st-yes st-pw st-check pw grey l-busy l-done l-un l-un2 o-face t2 t3 win".split(" ")) gsap.set("#" + id, { opacity: 0 });
+gsap.set(".ask", { opacity: 0 });
+gsap.set("#yaho, .pose", { transformOrigin: "46% 100%" });
+gsap.set("#pointer", { x: 1240, y: 1100 });
+
+/* what is felt is moved by hand, a few frames at a time */
+const pose = (id, at) => { for (const p of poses) tl.set("#" + p, { opacity: p === id ? 1 : 0 }, at); };
+const hop = (id, at) => tl.set("#" + id, { scaleX: 1.05, scaleY: .9 }, at).to("#" + id, { scaleX: .97, scaleY: 1.04, duration: .2, ease: step(3) }, at + .04).to("#" + id, { scaleX: 1, scaleY: 1, duration: .2, ease: step(2) }, at + .24);
+const breathe = (at, times) => { for (let i = 0; i < times; i++) tl.to("#asleep", { scaleX: 1.014, scaleY: .974, duration: .9, ease: step(5) }, at + i * 1.8).to("#asleep", { scaleX: 1, scaleY: 1, duration: .9, ease: step(5) }, at + i * 1.8 + .9); };
+const says = (id, at, end) => { show(id, at); tl.fromTo("#" + id, { scale: .5 }, { scale: 1, transformOrigin: "0% 100%", duration: .25, ease: step(4), immediateRender: false }, at); hide(id, end); };
+/* what is a window is not */
+const opens = (id, at) => { show(id, at); tl.fromTo("#" + id, { y: 60, scale: .94 }, { y: 0, scale: 1, duration: .35, ease: out, immediateRender: false }, at); };
+const closes = (id, at) => tl.to("#" + id, { y: 24, scale: .97, opacity: 0, duration: .15, ease: "power1.out" }, at);
+const type = (id, n, at, each = .045) => tl.fromTo("#" + id, { clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0 0% 0 0)", duration: n * each, ease: step(n) }, at);
+const go = (x, y, at, dur = .7) => tl.to("#pointer", { x, y, duration: dur, ease: "power2.inOut" }, at);
+const click = (at, what) => { tl.to("#pointer", { scale: .86, transformOrigin: "8% 6%", duration: .08, ease: "none" }, at).to("#pointer", { scale: 1, duration: .12, ease: "none" }, at + .1); if (what) tl.to(what, { scale: .96, duration: .08, ease: "none" }, at).to(what, { scale: 1, duration: .15, ease: out }, at + .1); };
+document.querySelectorAll(".cap").forEach((cap) => tl.fromTo(cap, { y: 120 }, { y: 0, duration: .35, ease: out }, +cap.parentElement.dataset.start));
+tl.to("#ridge", { x: -70, duration: 16.25, ease: "sine.inOut" }, 0).to("#ridge", { x: 0, duration: 16.25, ease: "sine.inOut" }, 16.25);
+
+/* 1: one line, and somebody comes over the hill */
+gsap.set("#far", { y: 360 });
+type("c1", 38, .35, .03); type("c2", 40, 1.49, .03);
+show("c3", 2.95);
+tl.to("#far", { y: 60, duration: .5, ease: step(6) }, 3.2).to("#far", { rotation: 4, duration: .25, ease: step(3) }, 3.7).to("#far", { rotation: -4, duration: .3, ease: step(3) }, 3.95).to("#far", { y: 360, duration: .2, ease: step(3) }, 4.25);
+pose("wave", 0); show("yaho", 4.45);
+tl.fromTo("#yaho", { x: 430, y: -90, scale: .42 }, { x: 330, y: -230, scale: .52, duration: .25, ease: step(4), immediateRender: false }, 4.45).to("#yaho", { x: 330, y: 0, scale: .6, duration: .25, ease: step(4) }, 4.7);
+hop("wave", 4.95);
+closes("t1", 5.65);
+
+/* 2: it shows you how to hold your head */
+tl.to("#yaho", { x: 0, scale: 1, duration: .4, ease: step(6) }, 5.8);
+opens("t2", 5.9); pose("look", 6.2); hop("look", 6.2);
+const asks = document.querySelectorAll(".ask"), dots = document.querySelectorAll(".dots i");
+const lean = [{ rotation: 0, scale: 1, x: 0 }, { rotation: -7, scale: 1, x: -26 }, { rotation: 7, scale: 1, x: 26 }, { rotation: 0, scale: .88, x: 0 }, { rotation: 0, scale: 1.1, x: 10 }];
+asks.forEach((ask, i) => {
+  const at = 6.2 + i * 1.26;
+  tl.set(ask, { opacity: 1 }, at);
+  tl.to("#look", { ...lean[i], duration: .3, ease: step(4) }, at + .12);
+  tl.set(dots[i], { backgroundColor: "#ffc91f" }, at + 1);
+  tl.set(ask, { opacity: 0 }, at + 1.26);
+});
+show("knows", 12.5); tl.to("#look", { rotation: 0, scale: 1, x: 0, duration: .25, ease: step(3) }, 12.5);
+hop("look", 12.8); says("b-got", 12.8, 14.1);
+closes("t2", 14.05);
+
+/* 3: sudo asks, and it sleeps until you press */
+pose("asleep", 14.2); hop("asleep", 14.2); breathe(14.7, 2); says("b-zzz", 14.5, 18.8);
+opens("t3", 14.25); type("d1", 17, 14.65, .045);
+opens("win", 15.8); hide("d1", 16.15);
+go(1250, 626, 16.8, .9); click(18.6, "#btn");
+
+/* 4: a good look, and the shout */
+const beam = (at, n) => { show("beam", at); tl.fromTo("#beam", { y: -34 }, { y: 34, duration: .5, ease: "sine.inOut", repeat: n - 1, yoyo: true, immediateRender: false }, at); };
+swap("st-ask l-scan", "st-look l-busy grey", 18.8); tl.set("#face", { color: "#1533a8" }, 18.8); beam(18.8, 4);
+tl.to("#eyes", { scaleY: .15, transformOrigin: "50% 50%", duration: .07, repeat: 1, yoyo: true }, 19.7);
+pose("look", 18.8); hop("look", 18.8); says("b-hm", 19, 20.8);
+tl.to("#look", { x: 40, scale: 1.05, duration: .3, ease: step(4) }, 19.6);
+go(1250, 960, 19.1, .8);
+const yes = (at) => { swap("live", "done", at); tl.set("#face", { color: "#1a7340" }, at); tl.fromTo("#ring", { strokeDashoffset: 264 }, { strokeDashoffset: 0, duration: .22, ease: "power1.out", immediateRender: false }, at).fromTo("#tick", { strokeDashoffset: 54 }, { strokeDashoffset: 0, duration: .2, ease: "power1.out", immediateRender: false }, at + .16); };
+swap("st-look l-busy", "st-yes l-done", 20.8); yes(20.8);
+pose("shout", 20.9); hop("shout", 20.9);
+closes("win", 21.65); hide("t3", 21.65);
+show("rays", 21.8); tl.fromTo("#rays", { rotation: 0, scale: 1.7, transformOrigin: "50% 62%" }, { rotation: 10, duration: 2, ease: step(20), immediateRender: false }, 21.8);
+tl.to("#yaho", { x: 306, scale: .8, y: -70, duration: .2, ease: step(3) }, 21.8).to("#yaho", { y: 0, duration: .15, ease: step(2) }, 22);
+hop("shout", 22.15);
+[["k1", 21.9, -6], ["k2", 22.35, 5], ["k3", 22.75, -4]].forEach(([id, at, r]) => { show(id, at); tl.fromTo("#" + id, { scale: .3, rotation: r }, { scale: 1.06, rotation: r, transformOrigin: "50% 80%", duration: .25, ease: step(4), immediateRender: false }, at).to("#" + id, { scale: 1, duration: .12, ease: step(2) }, at + .25); });
+
+hide("rays k1 k2 k3", 23.8);
+tl.to("#yaho", { x: 0, scale: 1, duration: .3, ease: step(4) }, 23.8);
+opens("t3", 24.05); show("d1 d2", 24.05); show("d3", 24.2);
+pose("asleep", 24.3); hop("asleep", 24.3); breathe(24.9, 3); says("b-zzz", 24.6, 32.5);
+
+/* 5: or type the password */
+hide("d2 d3", 26); type("d1", 17, 26, .02);
+swap("done st-yes l-done grey beam", "live st-ask l-scan", 25.9); tl.set("#face", { color: "#3b3f63" }, 25.9);
+opens("win", 26.4); hide("d1", 26.75);
+go(1262, 742, 26.4, .8); click(27.45, "#o-pw");
+swap("st-ask l-scan o-pw", "st-pw l-un pw o-face", 27.7);
+tl.to("#win", { height: 776, y: -64, duration: .25, ease: out }, 27.7).to("#foot", { y: 122, duration: .25, ease: out }, 27.7);
+document.querySelectorAll(".pw i").forEach((dot, i) => tl.set(dot, { opacity: 1 }, 28.1 + i * .1));
+go(1240, 676, 28.2, .7); click(29.2, "#btn");
+swap("st-pw l-un", "st-check l-un2 grey", 29.4);
+swap("st-check", "st-yes", 30.3); yes(30.3);
+go(1250, 990, 30.3, .8);
+window.__timelines = window.__timelines || {};
+window.__timelines["main"] = tl;
+</script>
+</body>
+</html>
