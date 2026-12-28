@@ -18,6 +18,7 @@ const HELP: &str = "yaho setup          learn your face, test it, then switch ya
 yaho status         what works and what is missing
 yaho on | off       use your face for sudo and app dialogs, or stop
 yaho add            learn your face again
+yaho update         get the newest version
 yaho remove         take yaho off this computer
 yaho test [N]       look for your face N times and show how sure it is (default 1)
 
@@ -314,6 +315,32 @@ fn status() -> Result<()> {
     Ok(())
 }
 
+/// `1.2.3` from the address of a release, and nothing else: it becomes part of a command.
+fn version_in(address: &str) -> Option<[u32; 3]> {
+    let mut parts = address.trim().rsplit_once("/tag/v")?.1.split('.').map(|n| n.parse().ok());
+    let version = [parts.next()??, parts.next()??, parts.next()??];
+    parts.next().is_none().then_some(version)
+}
+
+fn update() -> Result<()> {
+    // GitHub sends this address on to the newest release
+    let out = Command::new("curl")
+        .args(["-fsS", "-o", "/dev/null", "-w", "%{redirect_url}", "https://github.com/diantowa/yaho/releases/latest"])
+        .output()
+        .context("start curl")?;
+    let newest = version_in(&String::from_utf8_lossy(&out.stdout)).context("I can't reach the releases on GitHub. Are you online?")?;
+    let mine = env!("CARGO_PKG_VERSION");
+    if version_in(&format!("/tag/v{mine}")) >= Some(newest) {
+        println!("You have the newest yaho, {mine}.");
+        return Ok(());
+    }
+    let newest = newest.map(|n| n.to_string()).join(".");
+    println!("Updating yaho from {mine} to {newest}");
+    let line = format!("curl -fsSL https://raw.githubusercontent.com/diantowa/yaho/v{newest}/get.sh | sh");
+    let e = Command::new("sh").args(["-c", &line]).exec();
+    Err(e).context("start the installer")
+}
+
 fn main() -> Result<()> {
     let args: Vec<String> = std::env::args().skip(1).collect();
     match args.iter().map(String::as_str).collect::<Vec<_>>()[..] {
@@ -327,6 +354,11 @@ fn main() -> Result<()> {
         }
         ["camera"] => check_light(1),
         ["camera", n] => check_light(n.parse()?),
+        ["version" | "--version"] => {
+            println!("yaho {}", env!("CARGO_PKG_VERSION"));
+            Ok(())
+        }
+        ["update"] => update(),
         ["remove"] => {
             // not as root: it also clears up in your own folders
             let e = Command::new("sh").args([UNINSTALL, "remove"]).exec();
@@ -347,6 +379,15 @@ fn main() -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn reads_versions_strictly() {
+        assert_eq!(version_in("https://github.com/a/b/releases/tag/v0.10.2\n"), Some([0, 10, 2]));
+        assert!(Some([0, 10, 0]) > Some([0, 9, 9]));
+        for bad in ["", "https://github.com/a/b/releases", "/tag/v1.2", "/tag/v1.2.3.4", "/tag/v1.2.3;id", "/tag/v1.2.x"] {
+            assert_eq!(version_in(bad), None, "{bad}");
+        }
+    }
 
     #[test]
     fn hints_lead_to_the_right_pose() {

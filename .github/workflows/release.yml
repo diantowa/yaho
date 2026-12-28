@@ -1,39 +1,36 @@
-# A tag such as v0.1.0 builds yaho on openSUSE Leap and publishes it for get.sh
-name: release
+name: Release
 on:
   push:
     tags: ["v*"]
-permissions: {}
+permissions:
+  contents: read
 jobs:
-  build:
-    runs-on: ubuntu-latest
-    container: opensuse/leap:16.1
-    permissions:
-      contents: read
-    steps:
-      - run: zypper -n install git tar gzip curl gcc meson ninja gtk4-devel pam-devel wayland-protocols-devel checkpolicy policycoreutils-devel
-      - uses: actions/checkout@v4
-      - run: |
-          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal
-          . "$HOME/.cargo/env"
-          scripts/fetch-models.sh
-          cargo test --release --locked
-          scripts/release.sh
-      - uses: actions/upload-artifact@v4
-        with:
-          name: dist
-          path: dist
-  publish:
-    needs: build
-    runs-on: ubuntu-latest
+  # tests everything, and builds the package that is published below
+  check:
+    uses: ./.github/workflows/check.yml
+  release:
+    needs: check
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
+      id-token: write
+      attestations: write
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: The tag must be the version in Cargo.toml
+        run: grep -qx "version = \"${GITHUB_REF_NAME#v}\"" Cargo.toml
       - uses: actions/download-artifact@v4
         with:
           name: dist
           path: dist
-      - run: gh release create "$TAG" dist/* --repo "$GITHUB_REPOSITORY" --generate-notes
+      - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        with:
+          subject-path: dist/*.tar.gz
+      - name: Publish
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.ref_name }}
+        run: |
+          awk -v v="## ${GITHUB_REF_NAME#v}" '$0==v{on=1;next} /^## /{on=0} on' CHANGELOG.md > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --title "yaho ${GITHUB_REF_NAME#v}" --notes-file notes.md

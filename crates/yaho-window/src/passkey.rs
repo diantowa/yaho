@@ -276,7 +276,7 @@ impl Ui {
     fn use_other(self: &Rc<Self>) {
         self.page.set(Page::Done);
         self.show_state(State::Ask);
-        self.status.set_label("Now try again on the site. Your browser will ask.");
+        self.status.set_label("Try again on the site within 30 seconds. Your browser will ask.");
         self.finish(&serde_json::json!({"other": true}), Duration::from_millis(2500));
     }
 

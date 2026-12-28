@@ -7,7 +7,7 @@
     # yang jalan sebagai user: agent dan jendela. Sisanya dipasang root lewat install.sh
     packages.x86_64-linux.desktop = pkgs.rustPlatform.buildRustPackage {
       pname = "yaho-desktop";
-      version = "0.1.0";
+      version = (fromTOML (builtins.readFile ./Cargo.toml)).workspace.package.version;
       src = pkgs.lib.fileset.toSource {
         root = ./.;
         fileset = pkgs.lib.fileset.unions [ ./Cargo.toml ./Cargo.lock ./crates ];

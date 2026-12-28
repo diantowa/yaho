@@ -5,6 +5,9 @@
 set -eu
 cd "$(dirname "$0")/.."
 unset YAHO_TEST_DIR # cuma buat tes
+version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -1)
+grep -q "\"version\": \"$version\"" extension/manifest.json || { echo "extension/manifest.json must say $version too"; exit 1; }
+grep -qx "## $version" CHANGELOG.md || { echo "CHANGELOG.md has nothing about $version"; exit 1; }
 work=$PWD/target/dist
 shell=1.3.0
 shell_hash=1ebb01ab14e98afd1727f68f64981c37bd23305b1f131f5667c02b94cf593192
@@ -22,18 +25,20 @@ if [ ! -e "$work/shell/lib/libgtk4-layer-shell.so.0" ]; then
     meson install -C "$work/src/build" --quiet
 fi
 
-cargo build --release --locked &
+# folder rumah yang membangun jangan ikut masuk ke programnya
+hide="--remap-path-prefix=$HOME=/build"
+RUSTFLAGS="$hide" CARGO_TARGET_DIR="$work/rest" cargo build --release --locked &
 rest=$!
 PKG_CONFIG_PATH="$work/shell/lib/pkgconfig" YAHO_WTYPE=/usr/bin/wtype CARGO_TARGET_DIR="$work/window" \
-    RUSTFLAGS='-C link-arg=-Wl,-rpath,$ORIGIN/../lib' cargo build --release --locked -p yaho-window
+    RUSTFLAGS="$hide -C link-arg=-Wl,-rpath,\$ORIGIN/../lib" cargo build --release --locked -p yaho-window
 wait "$rest"
 
 new=$(mktemp -d)
 trap 'rm -r "$new"' EXIT
 p=$new/yaho
 mkdir -p "$p/bin" "$p/desktop/bin" "$p/desktop/lib" "$p/models" "$p/licenses"
-cp target/release/yaho target/release/yaho-oni target/release/libpam_yaho.so "$p/bin/"
-cp target/release/yaho-agent "$work/window/release/yaho-window" "$work/window/release/yaho-vault" "$work/window/release/yaho-passkey" "$p/desktop/bin/"
+cp "$work/rest/release/yaho" "$work/rest/release/yaho-oni" "$work/rest/release/libpam_yaho.so" "$p/bin/"
+cp "$work/rest/release/yaho-agent" "$work/window/release/yaho-window" "$work/window/release/yaho-vault" "$work/window/release/yaho-passkey" "$p/desktop/bin/"
 cp -L "$work/shell/lib/libgtk4-layer-shell.so.0" "$p/desktop/lib/"
 strip "$p/desktop/lib/libgtk4-layer-shell.so.0"
 cp models/yunet.onnx models/sface.onnx "$p/models/"

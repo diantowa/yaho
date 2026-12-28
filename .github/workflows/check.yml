@@ -1,0 +1,32 @@
+name: Check
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_call:
+permissions:
+  contents: read
+env:
+  CARGO_TERM_COLOR: always
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    # the oldest system yaho supports: its GTK and glibc are used
+    container: opensuse/leap:16.1
+    steps:
+      - run: zypper -n install git tar gzip curl gcc binutils meson ninja gtk4-devel pam-devel wayland-protocols-devel checkpolicy policycoreutils-devel
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - run: |
+          curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --component clippy
+          echo "$HOME/.cargo/bin" >>"$GITHUB_PATH"
+      - run: for f in get.sh install.sh scripts/*.sh system/*.sh; do sh -n "$f" || exit 1; done
+      - run: scripts/fetch-models.sh
+      - run: cargo clippy --locked --all-targets -- -D warnings
+      - run: cargo test --locked
+      - run: scripts/release.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist

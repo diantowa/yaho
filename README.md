@@ -43,7 +43,7 @@ sudo -k; sudo true   # yaho's window should open
 
 That's all. Passkeys and the vault below are extras.
 
-**Update:** run the same line again. Your face and settings stay.
+**Update:** run `yaho update`. Your face and settings stay.
 
 **Remove:** run `yaho remove`. Your old login settings come back. Your face data stays until you delete it with `sudo rm -r /var/lib/yaho`.
 
@@ -54,6 +54,7 @@ yaho status     # what works and what is missing
 yaho add        # learn your face again
 yaho off        # stop using your face
 yaho on         # use it again
+yaho update     # get the newest version
 ```
 
 If the camera isn't found, `yaho scan` says why. `yaho help` lists the rest.
@@ -75,8 +76,8 @@ It needs a TPM 2.0 chip that your user may use. If yaho says it isn't reachable,
 **Good to know:**
 
 - These passkeys can't leave this laptop, not even as a backup. **Keep a second way to sign in to every account.**
-- **Use another device** brings Helium's own dialog back for 2 minutes, for a phone or a USB key. Then try again on the site.
-- If yaho can't answer, Helium's own dialog comes back for 5 minutes.
+- **Use another device** brings Helium's own dialog back for 30 seconds, for a phone or a USB key. Try again on the site in that time. To go back sooner, click the yaho button in the toolbar.
+- If yaho can't answer, Helium's own dialog comes back for 30 seconds.
 - Passkeys suggested inside a login field don't work. Use the site's passkey button.
 - Passkeys are shared with `virt-fido2`, if you have it. While it runs, Helium's own dialog may first say "Try a different security key".
 
@@ -180,7 +181,13 @@ Then, in a copy of this repository:
 scripts/release.sh       # make the package for the one-line install, without Nix
 ```
 
-A pushed tag such as `v0.1.0` builds and publishes that package on GitHub.
+**Making a release:**
+
+1. Set the new version in `Cargo.toml` and `extension/manifest.json`, and run `cargo build`.
+2. Add it to [CHANGELOG.md](CHANGELOG.md). That text becomes the release notes.
+3. Push, then push a tag with the same number, such as `v0.1.1`. GitHub tests, builds, signs where it was built, and publishes.
+
+`yaho update` and the one-line install always use the newest release.
 
 ## Next update
 
