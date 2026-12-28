@@ -19,8 +19,8 @@
 <link rel="icon" href="/favicon-v1.svg" type="image/svg+xml">
 <link rel="preload" href="/fonts/outfit-500-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/questrial-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/site-v2.css">
-<script src="/site-v2.js" defer></script>
+<link rel="stylesheet" href="/site-v3.css">
+<script src="/site-v3.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -73,9 +73,9 @@
           <button class="btn blue full" id="go" type="button" disabled>Scan now</button>
           <button class="btn bare" id="other" type="button" disabled>Use password instead</button>
         </div>
-        <div class="card after on-ink" id="after" hidden>
+        <div class="card after on-ink" id="after" tabindex="-1" hidden>
           <pre id="term"></pre>
-          <button class="btn fill" id="again" type="button">Let it sleep again</button>
+          <p class="count"><span id="soon">Camera off. Asleep again in</span> <b id="count">5</b></p>
         </div>
       </div>
       <fieldset class="card as">

@@ -13,10 +13,10 @@
   Cache-Control: public, max-age=31536000, immutable
 
 # One block a file: a pattern takes a single *. Change one of these, and give it a new name.
-/site-v2.css
+/site-v3.css
   Cache-Control: public, max-age=31536000, immutable
 
-/site-v2.js
+/site-v3.js
   Cache-Control: public, max-age=31536000, immutable
 
 /og-v1.png

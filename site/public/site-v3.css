@@ -144,6 +144,8 @@ p { text-wrap: pretty; }
 .after { display: grid; align-content: center; justify-items: start; gap: var(--s5); padding: var(--s5); }
 .after pre { font: var(--code); white-space: pre-wrap; }
 .after pre b { color: var(--sun); }
+.after:focus { outline: none; }
+.count b { color: var(--sun); font-weight: inherit; font-variant-numeric: tabular-nums; }
 
 .as { display: grid; gap: var(--s2); min-width: 0; padding: var(--s4); border: 0; background: var(--blue-deep); color: var(--white); --focus: var(--white); text-align: center; font: var(--small); }
 .as legend { float: left; width: 100%; padding: 0; }
@@ -184,7 +186,7 @@ p { text-wrap: pretty; }
 }
 
 /* ---- the window: the words and states of crates/yaho-window, in the page's own type and colours ---- */
-.window { position: relative; display: grid; justify-items: center; padding: var(--s6) var(--s5) var(--s3); background: var(--white); color: var(--ink-2); font: var(--small); text-align: center; box-shadow: var(--lift); --focus: var(--blue); transition: opacity .25s, visibility .25s, transform .25s var(--ease); }
+.window { position: relative; display: grid; justify-items: center; padding: var(--s6) var(--s5) var(--s3); background: var(--white); color: var(--ink-2); font: var(--small); text-align: center; box-shadow: var(--lift); --focus: var(--blue); transition: opacity .25s, transform .25s var(--ease); }
 .window.gone { transition: none; opacity: 0; visibility: hidden; transform: translateY(10px) scale(.97); }
 .window .who { margin-top: var(--s2); color: var(--ink); font: var(--t4); }
 .window .status { margin-block: var(--s2) var(--s4); min-height: 1.5em; }

@@ -15,8 +15,8 @@ if (card) {
   };
   const tone = { looking: 'busy', yes: 'ok', no: 'error', locked: 'error' };
   const [face, status, go, other, pw, term, cancel] = ['face', 'status', 'go', 'other', 'pw', 'term', 'cancel'].map($);
-  const [hero, bubble, after, again, call] = ['hero', 'bubble', 'after', 'again', 'call'].map($);
-  let state = 'ask', typing = false, wrong = 0, locked = false, timer = 0;
+  const [hero, bubble, after, soon, count, call] = ['hero', 'bubble', 'after', 'soon', 'count', 'call'].map($);
+  let state = 'ask', typing = false, wrong = 0, locked = false, held = false, timer = 0;
   const later = (ms, then) => { clearTimeout(timer); timer = setTimeout(then, ms); };
 
   function set(next) {
@@ -33,21 +33,28 @@ if (card) {
     other.disabled = next === 'yes' || next === 'checking';
     other.hidden = locked;
     [hero.dataset.pose, bubble.textContent] = poses[next];
-    call.textContent = next === 'yes' ? 'Let it sleep again' : 'Call yaho';
-    call.disabled = next === 'looking' || next === 'checking';
+    call.disabled = busy;
     card.classList.remove('shake');
     if (next === 'no') requestAnimationFrame(() => card.classList.add('shake'));
   }
 
-  /** The window goes away as the real one does; the terminal says what came of it. */
-  function leave(text, label) {
-    const inside = card.contains(document.activeElement);
+  // nobody has to put yaho to bed: the camera is off already, and it nods off by itself
+  const doze = () => { [hero.dataset.pose, bubble.textContent] = poses.ask; };
+
+  /** The window goes away as the real one does; the terminal says what came of it, until yaho sleeps again. */
+  function leave(text, words) {
+    // a button that is switched off lets go of the focus, so remember who had it
+    const now = document.activeElement, inside = card.contains(now) || (held && now === document.body);
+    held = false;
     card.classList.add('gone');
     term.innerHTML = '<b>$</b> sudo zypper dup\n';
     term.append(text);
-    again.textContent = label;
+    soon.textContent = words;
     after.hidden = false;
-    if (inside) again.focus({ preventScroll: true });
+    call.disabled = false;
+    if (inside) after.focus({ preventScroll: true });
+    const tick = (left) => { count.textContent = left; later(1000, () => (left > 1 ? tick(left - 1) : reset(document.activeElement === after))); };
+    tick(5);
   }
   function reset(focus) {
     clearTimeout(timer);
@@ -58,31 +65,30 @@ if (card) {
     set('ask');
     if (focus) go.focus({ preventScroll: true });
   }
-  again.addEventListener('click', () => reset(true));
-  const opened = () => { set('yes'); later(1300, () => leave('Loading repository data...\nReading installed packages...\nNothing to do.', 'Let it sleep again')); };
+  const opened = () => { set('yes'); later(1300, () => leave('Loading repository data...\nReading installed packages...\nNothing to do.', 'Camera off. Asleep again in')); };
 
   go.addEventListener('click', () => {
+    const here = held = document.activeElement === go;
     if (typing) { set('checking'); return later(700, opened); }
-    const here = document.activeElement === go;
     set('looking');
     later(2100, () => {
       const as = document.querySelector('[name=as]:checked').value;
       if (as === 'yes') return opened();
       set(as === 'no' && ++wrong >= 5 ? 'locked' : as);
       if (here) go.focus({ preventScroll: true });
+      later(5000, doze);
     });
   });
   // the big button, and yaho itself for a mouse or a finger
   const wake = () => {
-    if (state === 'looking' || state === 'checking') return;
-    if (state === 'yes') return reset();
+    if (call.disabled) return;
     reset();
     go.click();
   };
   call.addEventListener('click', wake);
   hero.querySelector('.poses').addEventListener('click', wake);
   other.addEventListener('click', () => { clearTimeout(timer); typing = !typing; set(typing ? 'password' : 'ask'); });
-  const stop = () => { if (state === 'yes' || card.classList.contains('gone')) return; clearTimeout(timer); set('ask'); leave('Cancelled. Nothing was run.', 'Ask again'); };
+  const stop = () => { if (state === 'yes' || card.classList.contains('gone')) return; clearTimeout(timer); set('ask'); leave('Cancelled. Nothing was run.', 'Asking again in'); };
   cancel.addEventListener('click', stop);
   for (const button of [go, other, cancel, call]) button.disabled = false;
   card.addEventListener('keydown', (e) => { if (e.key === 'Escape') stop(); });
