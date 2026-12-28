@@ -20,7 +20,8 @@ jobs:
           persist-credentials: false
       - run: |
           curl -fsSL https://sh.rustup.rs | sh -s -- -y --profile minimal --component clippy
-          echo "$HOME/.cargo/bin" >>"$GITHUB_PATH"
+          # GITHUB_PATH would replace the whole PATH in this container
+          ln -s "$HOME"/.cargo/bin/* /usr/local/bin/
       - run: for f in get.sh install.sh scripts/*.sh system/*.sh; do sh -n "$f" || exit 1; done
       - run: scripts/fetch-models.sh
       - run: cargo clippy --locked --all-targets -- -D warnings
