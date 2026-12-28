@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>yaho: face unlock for Linux that says hi</title>
+<meta name="description" content="yaho sleeps in your laptop until sudo or an app wants your password. Then it wakes up, looks at you, and lets you in. The camera is off until you call, and your password always works. Open source.">
+<link rel="canonical" href="https://yaho.diantowa.com/">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://yaho.diantowa.com/">
+<meta property="og:title" content="yaho: it sees you, it says yaho">
+<meta property="og:description" content="Face unlock for sudo and app dialogs on Linux. It sleeps until you call.">
+<meta property="og:image" content="https://yaho.diantowa.com/og-v1.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="A woolly white creature with two snowy peaks on its head, shouting yaho in front of red and blue felt mountains">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#ffc91f">
+<link rel="icon" href="/favicon-v1.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/outfit-500-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/questrial-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/site-v1.css">
+<script src="/site-v1.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<main id="main">
+<section class="hero" id="hero" data-pose="asleep">
+  <header class="top w">
+    <a class="mark" href="/" aria-label="yaho home"><img src="/favicon-v1.svg" alt="" width="36" height="36">yaho</a>
+    <nav aria-label="Main"><a class="wide" href="#meet">How it goes</a><a class="wide" href="#fits">Will it work here</a><a class="btn" href="https://github.com/diantowa/yaho">GitHub</a></nav>
+  </header>
+  <div class="w scene">
+    <div class="say">
+      <h1>It sees you.<br>It says yaho.</h1>
+      <p class="sub">yaho is face unlock for Linux, and a little someone who lives in your laptop. When <code>sudo</code> or an app wants your password, you call, it looks up, and you’re in. Until then it sleeps, camera off.</p>
+      <button class="btn fill big" id="call" type="button" disabled>Call yaho</button>
+    </div>
+    <div class="actor">
+      <div class="echo" aria-hidden="true"><b>ヤッホー!</b><b>ヤッホー!</b><b>ヤッホー!</b></div>
+      <picture class="ridge"><source media="(max-width: 47.99rem)" srcset="/art/ridge-phone-v1.webp" width="900" height="700"><img src="/art/ridge-v1.webp" alt="" width="2880" height="900"></picture>
+      <div class="stand">
+      <p class="bubble" id="bubble" aria-hidden="true">zzz</p>
+      <div class="poses">
+        <img data-is="asleep" src="/art/asleep-v1.webp" srcset="/art/asleep-v1-820.webp 1x, /art/asleep-v1.webp 2x" width="1640" height="1400" alt="yaho, a round white woolly creature with two snowy peaks on its head and a blue scarf">
+        <img data-is="look" src="/art/look-v1.webp" srcset="/art/look-v1-820.webp 1x, /art/look-v1.webp 2x" width="1640" height="1400" alt="">
+        <img data-is="yaho" src="/art/yaho-v1.webp" srcset="/art/yaho-v1-820.webp 1x, /art/yaho-v1.webp 2x" width="1640" height="1400" alt="">
+        <img data-is="puzzled" src="/art/puzzled-v1.webp" srcset="/art/puzzled-v1-820.webp 1x, /art/puzzled-v1.webp 2x" width="1640" height="1400" alt="">
+        <img data-is="searching" src="/art/searching-v1.webp" srcset="/art/searching-v1-820.webp 1x, /art/searching-v1.webp 2x" width="1640" height="1400" alt="">
+      </div>
+      </div>
+    </div>
+    <div class="try">
+      <div class="stage">
+        <div class="card" id="card" role="group" aria-label="A copy of yaho’s window">
+          <button class="close" id="cancel" type="button" aria-label="Cancel" disabled><i></i></button>
+          <svg class="face" id="face" data-state="ask" viewBox="0 0 100 100" aria-hidden="true">
+            <g class="live">
+              <path class="corners" d="M10 35V25C10 16.750 16.750 10 25 10H35M65 10H75C83.250 10 90 16.750 90 25V35M90 65V75C90 83.250 83.250 90 75 90H65M35 90H25C16.750 90 10 83.250 10 75V65"/>
+              <path class="eyes" d="M35 36V44M65 36V44"/>
+              <path d="M51 38V53C51 56 49 57 46 57"/>
+              <path class="smile" d="M63.400 67.400A19 19 0 0 1 36.600 67.400"/>
+              <path class="sad" d="M38 70A17 17 0 0 1 62 70"/>
+              <path class="beam" d="M8 50H92"/>
+            </g>
+            <g class="done"><circle pathLength="1" cx="50" cy="50" r="42"/><path pathLength="1" d="M32 52L45 65L69 38"/></g>
+          </svg>
+          <p class="who">sudo</p>
+          <p class="what">wants to run zypper dup</p>
+          <p class="status" id="status" role="status">Ready when you are</p>
+          <p class="pw" id="pw" hidden><span aria-hidden="true">••••••••</span><span class="sr">A made-up password is filled in for you.</span></p>
+          <button class="main" id="go" type="button" disabled>Scan now</button>
+          <button class="link" id="other" type="button" disabled>Use password instead</button>
+        </div>
+        <div class="after" id="after" hidden>
+          <pre id="term"></pre>
+          <button class="btn fill" id="again" type="button">Let it sleep again</button>
+        </div>
+      </div>
+      <div class="tray"><fieldset class="as">
+        <legend>Try it as</legend>
+        <label><input type="radio" name="as" value="yes" checked><span>You</span></label>
+        <label><input type="radio" name="as" value="no"><span>Someone else</span></label>
+        <label><input type="radio" name="as" value="nobody"><span>Nobody</span></label>
+      </fieldset>
+      <p class="fine">Only a demo. Your camera stays off.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="name"><div class="w">
+  <p class="kana" lang="ja">ヤッホー</p>
+  <div class="tale">
+    <h2>In Japan, you shout yaho from a mountaintop. And the mountain shouts it back.</h2>
+    <p>That echo has a name, yamabiko. In old stories it is a small creature who lives up there and does the answering. This one moved into a laptop. You show up, it answers.</p>
+  </div>
+</div></section>
+
+<section class="meet" id="meet"><div class="w">
+  <h2>How it goes</h2>
+  <ol class="manga">
+    <li class="p-night"><img src="/art/asleep-v1.webp" srcset="/art/asleep-v1-820.webp 820w, /art/asleep-v1.webp 1640w" sizes="(max-width: 47.99rem) 82vw, 30rem" width="1640" height="1400" alt="yaho asleep, mittens on its belly" loading="lazy"><div><h3>“I sleep until you call.”</h3><p>The window tells you who is asking, and for what. Then it waits for you to press the button. yaho never scans by itself.</p></div></li>
+    <li class="p-sky"><img src="/art/look-v1.webp" srcset="/art/look-v1-820.webp 820w, /art/look-v1.webp 1640w" sizes="(max-width: 47.99rem) 82vw, 30rem" width="1640" height="1400" alt="yaho leaning in, a mitten over its brow, looking straight at you" loading="lazy"><div><h3>“Then I have a good look.”</h3><p>It blinks an infrared light you can’t see and takes one picture with it, one without. The difference is only what its own light touched: you. Lamps, daylight and glowing screens cancel out.</p></div></li>
+    <li class="p-yaho"><img src="/art/yaho-v1.webp" srcset="/art/yaho-v1-820.webp 820w, /art/yaho-v1.webp 1640w" sizes="(max-width: 47.99rem) 90vw, 42rem" width="1640" height="1400" alt="yaho shouting with joy, mittens cupped around its mouth" loading="lazy"><div><p class="shout" lang="ja" aria-hidden="true">ヤッホー!</p><h3>“Yaho! It’s you.”</h3><p>Two matches in a row and the door is open. Then it forgets the pictures. They are never saved.</p></div></li>
+    <li class="p-green"><img src="/art/puzzled-v1.webp" srcset="/art/puzzled-v1-820.webp 820w, /art/puzzled-v1.webp 1640w" sizes="(max-width: 47.99rem) 82vw, 30rem" width="1640" height="1400" alt="yaho tilting its head, a mitten on its chin" loading="lazy"><div><h3>“Sorry, have we met?”</h3><p>A face it doesn’t know stays outside. Five of those in a row and only your password works, even after a restart.</p></div></li>
+    <li class="p-dawn"><img src="/art/searching-v1.webp" srcset="/art/searching-v1-820.webp 820w, /art/searching-v1.webp 1640w" sizes="(max-width: 47.99rem) 82vw, 30rem" width="1640" height="1400" alt="yaho looking off to the side for someone" loading="lazy"><div><h3>“Hello? Anyone?”</h3><p>No match within 3 seconds, and the camera goes off again.</p></div></li>
+  </ol>
+</div></section>
+
+<section class="get" id="get"><div class="w">
+  <h2>Invite it in</h2>
+  <div class="get-b">
+    <div class="cmd"><code id="cmd">curl -fsSL https://raw.githubusercontent.com/diantowa/yaho/main/get.sh | sh</code><button class="btn fill" id="copy" type="button">Copy</button></div>
+    <p>One line, without sudo. It checks that your camera fits before it installs anything. Then it learns your face and tries both your face and your password. If one of them fails, your old login settings come back by themselves. <a href="https://github.com/diantowa/yaho/blob/main/get.sh">Read the script first</a></p>
+  </div>
+</div></section>
+
+<section class="rules"><div class="w">
+  <h2>A friend at the door.<br>Not a bodyguard.</h2>
+  <p class="lede">A face is handy. Your password is still the stronger lock.</p>
+  <div class="cols">
+    <div><h3>What you can count on</h3>
+      <ul>
+        <li><b>Your password always works.</b> If the window can’t open, you get the normal prompt.</li>
+        <li><b>Your face stays on the laptop,</b> as numbers only root can read. The part that uses the camera has no network.</li>
+        <li><b>Cameras you plug in don’t count,</b> because a gadget could pretend to be one.</li>
+        <li><b>You can say goodbye.</b> <code>yaho off</code> stops using your face, and <code>yaho remove</code> puts your old login settings back.</li>
+      </ul></div>
+    <div><h3>What it can’t promise yet</h3>
+      <ul>
+        <li><b>Printed photos and masks have not been tested.</b> Until they are, treat it as a shortcut.</li>
+        <li><b>It has run on one laptop so far,</b> a Zenbook UX5304MA with mango.</li>
+        <li><b>It doesn’t stop bad software already running as you.</b> That could press the button too.</li>
+      </ul></div>
+  </div>
+</div></section>
+
+<section class="fits" id="fits"><div class="w">
+  <h2>Will it work here?</h2>
+  <p class="lede">Today that is a short list. Other systems come later, one by one.</p>
+  <dl>
+    <div><dt>Camera</dt><dd>A built-in Windows Hello infrared camera. A normal webcam won’t do.</dd></div>
+    <div><dt>Desktop</dt><dd>Wayland with layer-shell, such as mango or Sway. GNOME doesn’t have it.</dd></div>
+    <div><dt>System</dt><dd>openSUSE Leap 16.1 with GTK 4, on a 64-bit Intel or AMD computer.</dd></div>
+  </dl>
+  <h3 class="where-t">Where it greets you</h3>
+  <ul class="where">
+    <li><b>sudo</b><span class="tag on">Works</span></li>
+    <li><b>App dialogs</b><span class="tag on">Works</span></li>
+    <li><b>Passkeys for websites</b><small>In Helium, with a TPM 2.0 chip</small><span class="tag">Optional, early</span></li>
+    <li><b>Password vault</b><small>Searches a KeePass file, can’t change it</small><span class="tag">Optional, early</span></li>
+    <li><b>Lock screen and login</b><span class="tag off">Not yet</span></li>
+  </ul>
+</div></section>
+</main>
+
+<footer><div class="w">
+  <img src="/art/wave-v1.webp" srcset="/art/wave-v1-820.webp 1x, /art/wave-v1.webp 2x" width="1640" height="1400" alt="" loading="lazy">
+  <p class="bye">See you next time.</p>
+  <div class="foot"><span>MIT license</span><a href="https://github.com/diantowa/yaho">Source on GitHub</a><span>Made by <a href="https://diantowa.com">diantowa</a></span></div>
+</div></footer>
+</body>
+</html>
