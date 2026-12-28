@@ -1,6 +1,8 @@
 # yaho
 
-Face unlock for Linux, in the spirit of Face ID on a Mac. Use your face for `sudo` and app dialogs, in one clear window.
+[yaho.diantowa.com](https://yaho.diantowa.com)
+
+**Like Windows Hello, for Linux.** Use your face for `sudo` and app dialogs, in one clear window.
 
 - **It never scans silently.** The camera starts only when you press **Scan now**.
 - **Your password always works.** Esc cancels the whole request.
@@ -54,6 +56,7 @@ yaho status     # what works and what is missing
 yaho add        # learn your face again
 yaho off        # stop using your face
 yaho on         # use it again
+yaho style      # how the window looks
 yaho update     # get the newest version
 ```
 
@@ -106,15 +109,24 @@ scripts/test-vault.sh ~/.local/share/yaho/vault.kdbx   # master password: test
 yaho-vault
 ```
 
-## Colours and theme
+## Three styles
 
-The window is made with **GTK4** and follows your preferences:
+```sh
+yaho style felt     # the felt yaho, in your own colours
+yaho style comic    # yaho in comic panels, in the colours of yaho.diantowa.com
+yaho style simple   # calm and small, in your own colours
+```
+
+The next window uses it. Nothing needs a restart. **felt** is what you get at first. **comic** has a day and a night version and follows your desktop.
+
+**felt** and **simple** are made to fit your desktop, through **GTK4**:
 
 - **Colours** come from your GTK4 theme, or from `~/.config/gtk-4.0/gtk.css`.
 - **Light or dark** follows your desktop if the theme doesn't name its own colours.
-- **The font** is your GTK font.
 
-To change yaho alone, write `~/.config/yaho/theme.css`. Only name what you want to change:
+All three use your GTK font.
+
+To change these two for yaho alone, write `~/.config/yaho/theme.css`. Only name what you want to change:
 
 ```css
 @define-color y_bg #000000;         /* window */
@@ -126,8 +138,6 @@ To change yaho alone, write `~/.config/yaho/theme.css`. Only name what you want 
 @define-color y_error #f38ba8;
 window { font-family: "JetBrains Mono"; }
 ```
-
-The next window uses it. Nothing needs a restart.
 
 ## How it works
 

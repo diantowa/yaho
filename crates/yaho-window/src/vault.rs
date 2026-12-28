@@ -116,7 +116,7 @@ impl Ui {
         let card = gtk4::Overlay::builder().child(&content).halign(Align::Center).valign(Align::Center).css_classes(["card"]).build();
         let close = red_dot("Close (Esc)");
         card.add_overlay(&close);
-        cover(&window, &card);
+        cover(&window, &card, &face);
 
         let ui = Rc::new(Self {
             app: app.clone(),

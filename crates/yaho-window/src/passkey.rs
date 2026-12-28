@@ -107,7 +107,7 @@ impl Ui {
         let status = label("", "status");
         let words = column(3);
         words.append(&label(&request.host, "who"));
-        words.append(&label(&what, "what"));
+        words.append(&yaho_window::request(&what));
         let list = gtk4::ListBox::builder().css_classes(["logins"]).build();
         if page == Page::Ask && passkeys.len() > 1 {
             for p in &passkeys {
@@ -136,7 +136,7 @@ impl Ui {
         let card = gtk4::Overlay::builder().child(&content).halign(Align::Center).valign(Align::Center).css_classes(["card"]).build();
         let close = red_dot("Cancel (Esc)");
         card.add_overlay(&close);
-        cover(&window, &card);
+        cover(&window, &card, &face);
 
         let ui = Rc::new(Self {
             app: app.clone(),
@@ -296,7 +296,7 @@ impl Ui {
         match made.await {
             Ok(Ok(answer)) => {
                 self.show_state(State::Yes);
-                self.finish(&answer, Duration::from_millis(550));
+                self.finish(&answer, Duration::from_millis(750));
             }
             other => {
                 if let Ok(Err(e)) = other {

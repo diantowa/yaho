@@ -1,5 +1,7 @@
 //! What yaho's windows share: the face, its states and the style.
 
+mod mascot;
+
 use gtk4::prelude::*;
 use gtk4::{Align, cairo, gdk, gio, glib};
 use std::cell::{Cell, RefCell};
@@ -166,10 +168,39 @@ fn draw_face(c: &cairo::Context, size: f64, colour: gdk::RGBA, state: State, t: 
     })();
 }
 
-/// The drawn face with its state.
+/// How the window looks. Chosen with `yaho style`, which writes one word.
+#[derive(Clone, Copy, PartialEq)]
+pub enum Style {
+    /// The website's felt creature, in the colours of the GTK theme.
+    Felt,
+    /// The creature of the website's icon in comic panels, in the website's colours.
+    Comic,
+    /// A drawn face, in the colours of the GTK theme.
+    Simple,
+}
+
+impl Style {
+    fn chosen() -> Self {
+        let word = std::fs::read_to_string(glib::user_config_dir().join("yaho/style")).unwrap_or_default();
+        match word.trim() {
+            "comic" => Self::Comic,
+            "simple" => Self::Simple,
+            _ => Self::Felt,
+        }
+    }
+}
+
+/// The moment to draw when animations are off: every movement has ended, eyes open.
+const STILL: f64 = 1.0;
+
+/// The face with its state.
 #[derive(Clone)]
 pub struct Face {
-    pub area: gtk4::DrawingArea,
+    pub area: gtk4::Overlay,
+    style: Style,
+    drawing: gtk4::DrawingArea,
+    felt: gtk4::Image,
+    says: gtk4::Label,
     state: Rc<Cell<State>>,
     since: Rc<Cell<i64>>,
     ticking: Rc<Cell<bool>>,
@@ -177,23 +208,43 @@ pub struct Face {
 
 impl Default for Face {
     fn default() -> Self {
-        let area = gtk4::DrawingArea::builder()
-            .content_width(76)
-            .content_height(76)
-            .halign(Align::Center)
-            .margin_bottom(6)
-            .css_classes(["face"])
-            .build();
+        let style = Style::chosen();
+        let drawing = gtk4::DrawingArea::builder().css_classes(["face"]).build();
+        let area = gtk4::Overlay::builder().child(&drawing).margin_bottom(6).build();
+        let felt = gtk4::Image::builder().pixel_size(mascot::HEIGHT).halign(Align::Center).margin_end(24).css_classes(["felt"]).build();
+        let says = gtk4::Label::builder().css_classes(["says"]).halign(Align::End).valign(Align::Start).build();
+        match style {
+            Style::Simple => {
+                drawing.set_content_width(76);
+                drawing.set_content_height(76);
+                drawing.set_halign(Align::Center);
+            }
+            Style::Comic => drawing.set_content_height(mascot::HEIGHT),
+            Style::Felt => {
+                area.set_child(Some(&felt));
+                says.set_halign(Align::Start);
+            }
+        }
+        if style != Style::Simple {
+            area.add_overlay(&says);
+        }
+        // the card says the same in plain words
+        area.set_accessible_role(gtk4::AccessibleRole::Presentation);
         let state = Rc::new(Cell::new(State::Ask));
         let since = Rc::new(Cell::new(glib::monotonic_time()));
-        area.set_draw_func({
+        drawing.set_draw_func({
             let (state, since) = (state.clone(), since.clone());
-            move |a, c, w, _| {
+            move |a, c, w, h| {
                 let t = (glib::monotonic_time() - since.get()) as f64 / 1e6;
-                draw_face(c, w as f64, a.color(), state.get(), t);
+                let animated = a.settings().is_gtk_enable_animations();
+                match style {
+                    Style::Simple => draw_face(c, w as f64, a.color(), state.get(), if animated { t } else { STILL }),
+                    Style::Felt => {}
+                    Style::Comic => _ = mascot::draw(c, w as f64, h as f64, state.get(), if animated { t } else { STILL }),
+                }
             }
         });
-        Self { area, state, since, ticking: Rc::default() }
+        Self { area, style, drawing, felt, says, state, since, ticking: Rc::default() }
     }
 }
 
@@ -206,7 +257,13 @@ impl Face {
     pub fn set(&self, new: State, status: &gtk4::Label) {
         self.state.set(new);
         self.since.set(glib::monotonic_time());
-        for w in [self.area.upcast_ref::<gtk4::Widget>(), status.upcast_ref()] {
+        let mood = mascot::mood(new);
+        self.says.set_label(mood.says);
+        if self.style == Style::Felt {
+            self.felt.set_paintable(gdk::Texture::from_bytes(&glib::Bytes::from_static(mood.felt)).ok().as_ref());
+            self.felt.set_css_classes(&["felt", new.class()]);
+        }
+        for w in [self.drawing.upcast_ref::<gtk4::Widget>(), status.upcast_ref()] {
             for c in ["busy", "ok", "error"] {
                 w.remove_css_class(c);
             }
@@ -214,13 +271,19 @@ impl Face {
                 w.add_css_class(new.class());
             }
         }
-        self.area.queue_draw();
+        self.drawing.queue_draw();
         // draw at screen speed only while something moves
-        if matches!(new, State::Looking | State::Yes) && !self.ticking.replace(true) {
-            let (state, ticking) = (self.state.clone(), self.ticking.clone());
-            self.area.add_tick_callback(move |f, _| {
+        let (style, state, since) = (self.style, self.state.clone(), self.since.clone());
+        let moves = move || match style {
+            Style::Simple => matches!(state.get(), State::Looking | State::Yes),
+            Style::Felt => false,
+            Style::Comic => mascot::moves(state.get(), (glib::monotonic_time() - since.get()) as f64 / 1e6),
+        };
+        if moves() && !self.ticking.replace(true) {
+            let ticking = self.ticking.clone();
+            self.drawing.add_tick_callback(move |f, _| {
                 f.queue_draw();
-                let on = matches!(state.get(), State::Looking | State::Yes);
+                let on = moves();
                 ticking.set(on);
                 if on { glib::ControlFlow::Continue } else { glib::ControlFlow::Break }
             });
@@ -247,9 +310,12 @@ pub fn red_dot(tip: &str) -> gtk4::Button {
 }
 
 /// Covers the screen, dims it and takes the keyboard.
-pub fn cover(window: &gtk4::ApplicationWindow, card: &gtk4::Overlay) {
+pub fn cover(window: &gtk4::ApplicationWindow, card: &gtk4::Overlay, face: &Face) {
     use gtk4_layer_shell::{Edge, KeyboardMode, Layer, LayerShell};
-    load_css(window);
+    load_css(window, face.style);
+    if face.style == Style::Comic {
+        card.add_css_class("comic");
+    }
     window.init_layer_shell();
     window.set_namespace(Some("yaho"));
     window.set_layer(Layer::Overlay);
@@ -274,6 +340,14 @@ const DARK: &str = "
 @define-color accent_color #81d0ff; @define-color accent_bg_color #2a72cf; @define-color accent_fg_color #ffffff;
 @define-color success_color #78e9ab; @define-color error_color #ff938c;";
 
+/// The website's colours, for the comic style.
+const DAY: &str = "
+@define-color y_bg #fff7e3; @define-color y_text #12163a; @define-color y_accent #1f49d6; @define-color y_button #12163a;
+@define-color y_on_button #fff7e3; @define-color y_ok #1a7340; @define-color y_error #c42a12;";
+const NIGHT: &str = "
+@define-color y_bg #12163a; @define-color y_text #fff7e3; @define-color y_accent #9fd8ff; @define-color y_button #ffc91f;
+@define-color y_on_button #12163a; @define-color y_ok #a9d99a; @define-color y_error #ff8f78;";
+
 /// What the desktop asks for, or else the older GTK setting.
 fn is_dark(settings: &gtk4::Settings) -> bool {
     // GTK 4.20 and later
@@ -288,7 +362,7 @@ fn is_dark(settings: &gtk4::Settings) -> bool {
     settings.is_gtk_application_prefer_dark_theme()
 }
 
-fn load_css(window: &gtk4::ApplicationWindow) {
+fn load_css(window: &gtk4::ApplicationWindow, style: Style) {
     let display = &WidgetExt::display(window);
     // GTK's own theme has a red that is hard to read on dark. Only a theme that names the rest too
     // knows better than us. GTK gives themes the rank "settings".
@@ -296,13 +370,16 @@ fn load_css(window: &gtk4::ApplicationWindow) {
     let named = window.style_context().lookup_color("window_bg_color").is_some();
     let rank = if named { gtk4::STYLE_PROVIDER_PRIORITY_FALLBACK } else { gtk4::STYLE_PROVIDER_PRIORITY_SETTINGS + 1 };
     let spare = gtk4::CssProvider::new();
-    spare.load_from_string(if is_dark(&gtk4::Settings::for_display(display)) { DARK } else { LIGHT });
+    let dark = is_dark(&gtk4::Settings::for_display(display));
+    spare.load_from_string(if dark { DARK } else { LIGHT });
     gtk4::style_context_add_provider_for_display(display, &spare, rank);
     let base = gtk4::CssProvider::new();
     let mut css = String::from(include_str!("style.css"));
-    let own = glib::user_config_dir().join("yaho/theme.css");
     // GTK uses the last definition of a colour, everywhere
-    css.push_str(&std::fs::read_to_string(own).unwrap_or_default());
+    match style {
+        Style::Felt | Style::Simple => css.push_str(&std::fs::read_to_string(glib::user_config_dir().join("yaho/theme.css")).unwrap_or_default()),
+        Style::Comic => css.push_str(if dark { NIGHT } else { DAY }),
+    }
     base.load_from_string(&css);
     gtk4::style_context_add_provider_for_display(display, &base, gtk4::STYLE_PROVIDER_PRIORITY_USER + 1);
 }
@@ -318,6 +395,34 @@ pub fn label(text: &str, class: &str) -> gtk4::Label {
         .lines(4)
         .ellipsize(gtk4::pango::EllipsizeMode::End)
         .build()
+}
+
+/// What is being asked, all of it: long text scrolls, also with Page Up and Page Down.
+pub fn request(text: &str) -> gtk4::ScrolledWindow {
+    let words = label(text, "what");
+    words.set_lines(-1);
+    words.set_ellipsize(gtk4::pango::EllipsizeMode::None);
+    let scroll = gtk4::ScrolledWindow::builder()
+        .child(&words)
+        .propagate_natural_height(true)
+        .max_content_height(120)
+        .hscrollbar_policy(gtk4::PolicyType::Never)
+        .overlay_scrolling(false)
+        .css_classes(["request"])
+        .focusable(false)
+        .build();
+    let keys = gtk4::ShortcutController::new();
+    keys.set_scope(gtk4::ShortcutScope::Global);
+    for (key, way) in [(gdk::Key::Page_Down, 1.0), (gdk::Key::Page_Up, -1.0)] {
+        let page = scroll.vadjustment();
+        let turn = gtk4::CallbackAction::new(move |_, _| {
+            page.set_value(page.value() + way * page.page_size() * 0.8);
+            glib::Propagation::Stop
+        });
+        keys.add_shortcut(gtk4::Shortcut::new(Some(gtk4::KeyvalTrigger::new(key, gdk::ModifierType::empty())), Some(turn)));
+    }
+    scroll.add_controller(keys);
+    scroll
 }
 
 /// Drawing on the CPU starts twice as fast and needs half the memory for one small window.
@@ -386,6 +491,6 @@ impl Pause {
     pub fn lets_through(&self, key: gdk::Key) -> bool {
         use gdk::Key;
         let paused = glib::monotonic_time() - self.0.replace(glib::monotonic_time()) > 500_000;
-        paused || matches!(key, Key::Escape | Key::Tab | Key::ISO_Left_Tab | Key::Left | Key::Right | Key::Up | Key::Down)
+        paused || matches!(key, Key::Escape | Key::Tab | Key::ISO_Left_Tab | Key::Left | Key::Right | Key::Up | Key::Down | Key::Page_Up | Key::Page_Down)
     }
 }

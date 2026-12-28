@@ -18,6 +18,7 @@ const HELP: &str = "yaho setup          learn your face, test it, then switch ya
 yaho status         what works and what is missing
 yaho on | off       use your face for sudo and app dialogs, or stop
 yaho add            learn your face again
+yaho style [NAME]   how the window looks: felt, comic or simple
 yaho update         get the newest version
 yaho remove         take yaho off this computer
 yaho test [N]       look for your face N times and show how sure it is (default 1)
@@ -322,6 +323,23 @@ fn version_in(address: &str) -> Option<[u32; 3]> {
     parts.next().is_none().then_some(version)
 }
 
+/// One word in your own settings, read by the window each time it opens.
+fn style(new: Option<&str>) -> Result<()> {
+    let config = std::env::var_os("XDG_CONFIG_HOME").map(PathBuf::from).filter(|p| p.is_absolute());
+    let home = || PathBuf::from(std::env::var_os("HOME").unwrap_or_default()).join(".config");
+    let file = config.unwrap_or_else(home).join("yaho/style");
+    if let Some(name) = new {
+        std::fs::create_dir_all(file.with_file_name(""))?;
+        std::fs::write(&file, format!("{name}\n")).with_context(|| format!("write {}", file.display()))?;
+        println!("The window is in the {name} style now. To see it: sudo -k; sudo true");
+    } else {
+        let word = std::fs::read_to_string(&file).unwrap_or_default();
+        let now = ["comic", "simple"].into_iter().find(|s| *s == word.trim()).unwrap_or("felt");
+        println!("{now}\nTo change it: yaho style felt, comic or simple");
+    }
+    Ok(())
+}
+
 fn update() -> Result<()> {
     // GitHub sends this address on to the newest release
     let out = Command::new("curl")
@@ -359,6 +377,8 @@ fn main() -> Result<()> {
             Ok(())
         }
         ["update"] => update(),
+        ["style"] => style(None),
+        ["style", name @ ("felt" | "comic" | "simple")] => style(Some(name)),
         ["remove"] => {
             // not as root: it also clears up in your own folders
             let e = Command::new("sh").args([UNINSTALL, "remove"]).exec();

@@ -6,6 +6,7 @@ const proxy = chrome.webAuthenticationProxy;
 const open = new Map(); // requests that yaho is showing right now
 
 function show(paused) {
+  chrome.action.setIcon({ path: paused ? "asleep.png" : "icon.png" });
   chrome.action.setBadgeText({ text: paused ? "off" : "" });
   chrome.action.setTitle({
     title: paused ? "Your browser handles passkeys for 30 seconds. Click to use yaho now." : "yaho handles your passkeys",

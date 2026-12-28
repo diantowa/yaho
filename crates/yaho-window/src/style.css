@@ -23,10 +23,13 @@ window { background: transparent; }
   box-shadow: 0 18px 50px alpha(black, 0.6);
   animation: rise 180ms cubic-bezier(0.2, 0.9, 0.3, 1);
 }
-.card.shake { animation: shake 380ms ease-in-out; }
+/* rise stays in the list, or the card would rise again after the shake */
+.card.shake { animation: rise 180ms cubic-bezier(0.2, 0.9, 0.3, 1), shake 380ms ease-in-out; }
 .content { padding: 30px 24px 16px; }
 .who { font-size: 16px; font-weight: 700; }
 .what { font-size: 14px; color: @y_dim; }
+.request scrollbar { background: none; border: none; }
+.request scrollbar slider { min-width: 4px; min-height: 16px; margin: 0; border: none; border-radius: 4px; background: @y_dim; }
 .status { font-size: 13px; color: @y_dim; }
 .status.busy { color: @y_accent; }
 .status.ok { color: @y_ok; }
@@ -35,6 +38,28 @@ window { background: transparent; }
 .face.busy { color: @y_accent; }
 .face.ok { color: @y_ok; }
 .face.error { color: @y_error; }
+
+/* the felt creature hops like stop motion: few frames, no gliding */
+.felt.busy { animation: hop 400ms steps(5); }
+.felt.ok { animation: leap 500ms steps(6); }
+@keyframes hop { 40% { transform: translateY(-6px); } }
+@keyframes leap { 40% { transform: translateY(-14px) scale(1.04); } }
+
+.says {
+  /* starts at the head and may reach into the edge of the card */
+  margin: 0 -14px 0 148px;
+  padding: 4px 10px 5px;
+  background: @y_raised;
+  color: @y_text;
+  border-radius: 16px 16px 16px 4px;
+  font-size: 12px;
+  font-weight: 600;
+}
+/* the comic panels and round buttons of yaho.diantowa.com */
+.comic .says { margin: 12px; font-size: 13px; background: #ffffff; color: #12163a; }
+.comic .content { padding-top: 36px; }
+.comic button.main { border-radius: 21px; }
+
 entry, entry > text { min-height: 34px; }
 entry {
   background: @y_sunken;
@@ -61,12 +86,13 @@ button {
 }
 button:hover { background: @y_line; }
 button:focus-visible { border-color: @y_accent; outline: none; }
-button.main { background: @y_button; color: @y_on_button; }
+button.main { min-height: 42px; background: @y_button; color: @y_on_button; }
 button.main:hover { background: shade(@y_button, 1.08); }
 button.main:focus-visible { outline: 2px solid @y_text; outline-offset: 2px; }
 button:disabled { opacity: 0.45; }
 button.main:disabled { opacity: 1; background: @y_raised; color: @y_dim; }
 
+button.link, button.link label { text-decoration: none; }
 button.link { min-height: 28px; padding: 0 10px; background: none; color: @y_dim; font-size: 13px; font-weight: 400; }
 button.link:hover { background: none; color: @y_text; }
 button.close { min-width: 32px; min-height: 32px; margin: 6px; padding: 0; background: none; border-color: transparent; }

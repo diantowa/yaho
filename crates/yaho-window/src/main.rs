@@ -9,7 +9,7 @@ use gtk4::{Align, Orientation, gdk, glib};
 use std::cell::{Cell, RefCell};
 use std::io::{BufRead, Write};
 use std::rc::Rc;
-use yaho_window::{Face, Pause, State, cover, draw_on_cpu, label, red_dot, shake};
+use yaho_window::{Face, Pause, State, cover, draw_on_cpu, label, request, red_dot, shake};
 
 fn say(line: &str) {
     let mut out = std::io::stdout().lock();
@@ -36,7 +36,7 @@ fn build(app: &gtk4::Application, first: State, who: &str, what: &str) {
         .build();
     let words = gtk4::Box::builder().orientation(Orientation::Vertical).spacing(3).build();
     words.append(&label(who, "who"));
-    words.append(&label(what, "what"));
+    words.append(&request(what));
     content.append(&face.area);
     content.append(&words);
     content.append(&status);
@@ -45,7 +45,7 @@ fn build(app: &gtk4::Application, first: State, who: &str, what: &str) {
     content.append(&other);
     let card = gtk4::Overlay::builder().child(&content).halign(Align::Center).valign(Align::Center).css_classes(["card"]).build();
     card.add_overlay(&cancel);
-    cover(&window, &card);
+    cover(&window, &card, &face);
 
     // the password field only shows once it is wanted: the face comes first
     let typing = Rc::new(Cell::new(false));
@@ -93,7 +93,7 @@ fn build(app: &gtk4::Application, first: State, who: &str, what: &str) {
             if new == State::Yes {
                 password.set_sensitive(false);
                 let app = app.clone();
-                glib::timeout_add_local_once(std::time::Duration::from_millis(550), move || app.quit());
+                glib::timeout_add_local_once(std::time::Duration::from_millis(750), move || app.quit());
             }
             refresh();
             focus();

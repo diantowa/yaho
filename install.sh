@@ -28,7 +28,7 @@ root-install)
     mv "$module.new" "$module"
     "$lib/yaho-login" update
     install -m 644 "$here/models/yunet.onnx" "$here/models/sface.onnx" "$share/"
-    install -m 644 "$here/extension/manifest.json" "$here/extension/background.js" "$share/extension/"
+    install -m 644 "$here/extension/manifest.json" "$here/extension/background.js" "$here/extension/icon.png" "$here/extension/asleep.png" "$share/extension/"
     install -m 755 "$here/install.sh" "$share/install.sh" # buat `yaho remove`
     if [ -n "$ready" ]; then
         install -d "$desktop/bin" "$desktop/lib"
@@ -65,7 +65,7 @@ root-remove)
     fi
     systemctl disable --quiet --now yaho-oni.service || true
     rm -f /etc/pam.d/common-auth-yaho "$module" "$unit" "$policy" "$lib/yaho-oni" "$lib/yaho-login" /usr/local/bin/yaho \
-        "$share/yunet.onnx" "$share/sface.onnx" "$share/install.sh" "$share/extension/manifest.json" "$share/extension/background.js" \
+        "$share/yunet.onnx" "$share/sface.onnx" "$share/install.sh" "$share/extension/manifest.json" "$share/extension/background.js" "$share/extension/icon.png" "$share/extension/asleep.png" \
         "$desktop/lib/libgtk4-layer-shell.so.0"
     for b in agent window vault passkey; do rm -f "$desktop/bin/yaho-$b"; done
     for d in "$share/extension" "$share" "$desktop/bin" "$desktop/lib" "$desktop"; do rmdir "$d" 2>/dev/null || true; done

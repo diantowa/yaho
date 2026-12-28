@@ -255,6 +255,9 @@ fn remote(pam: &Pam) -> bool {
     far || std::env::var_os("SSH_CONNECTION").is_some() || !matches!(pam.text(RHOST).as_str(), "" | "localhost")
 }
 
+/// Longer commands say how much is missing.
+const LONGEST: usize = 2000;
+
 /// What sudo was asked to run; `None` if it was told not to ask, or to ask elsewhere.
 fn sudo_command(args: &[String]) -> Option<String> {
     let mut args = args.iter().skip(1);
@@ -289,7 +292,11 @@ fn sudo_command(args: &[String]) -> Option<String> {
         break;
     }
     rest.extend(args.map(String::as_str));
-    let text: String = rest.join(" ").chars().map(|c| if c.is_control() { ' ' } else { c }).take(160).collect();
+    let text: String = rest.join(" ").chars().map(|c| if c.is_control() { ' ' } else { c }).collect();
+    let text = match text.char_indices().nth(LONGEST) {
+        Some((end, _)) => format!("{} ... and {} more characters", &text[..end], text[end..].chars().count()),
+        None => text,
+    };
     Some(if text.is_empty() { "wants to work as root".into() } else { format!("wants to run {text}") })
 }
 
@@ -412,6 +419,9 @@ mod tests {
         assert_eq!(cmd("sudo zypper dup").unwrap(), "wants to run zypper dup");
         assert_eq!(cmd("sudo -u root -E ls -n").unwrap(), "wants to run ls -n");
         assert_eq!(cmd("sudo -uroot -- ls -S").unwrap(), "wants to run ls -S");
+        let long = "x".repeat(LONGEST);
+        assert_eq!(cmd(&format!("sudo {long}")).unwrap(), format!("wants to run {long}"));
+        assert_eq!(cmd(&format!("sudo {long}yz")).unwrap(), format!("wants to run {long} ... and 2 more characters"));
         assert_eq!(cmd("sudo -i").unwrap(), "wants to work as root");
         assert!(!cmd("sudo a\nb").unwrap().contains('\n'));
     }
